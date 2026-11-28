@@ -17,6 +17,10 @@
       box-sizing: border-box;
     }
 
+    html {
+      scrollbar-gutter: stable;
+    }
+
     body {
       background: #000000;
       font-family: 'Poppins', sans-serif;
@@ -98,6 +102,13 @@
     }
     .control-btn:hover { border-color: #fff; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(255,255,255,0.1); }
     .control-btn.active { background: #fff; color: #000; border-color: #fff; }
+
+    #favoritesText {
+      display: inline-block;
+      min-width: 105px;
+      text-align: center;
+      white-space: nowrap;
+    }
 
     .play-btn {
       background: #ffffff;
@@ -235,14 +246,14 @@
       background: #000; padding: 15px 25px; border-radius: 10px; border: 1px solid #333;
       z-index: 1000; display: none; color: #fff;
     }
-    .error-message {
-      background: #330000; color: #ff6666; padding: 12px; border-radius: 8px; margin-top: 15px;
-      display: none; border: 1px solid #660000;
-    }
     .notification {
       position: fixed; top: 20px; right: 20px; background: #000; color: #fff;
       padding: 15px 20px; border-radius: 10px; border: 1px solid #333; z-index: 1000;
       animation: slideIn 0.3s; max-width: 300px;
+    }
+    .notification.error {
+      background: #330000; color: #ff6666; border-color: #660000;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
     }
     @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
@@ -303,7 +314,6 @@
         </div>
         <button class="control-btn" id="favoritesBtn"><i class="fas fa-heart"></i><span id="favoritesText">Kegemaran</span></button>
       </div>
-      <div class="error-message" id="errorMessage"></div>
     </div>
 
     <div class="tabs">
@@ -328,8 +338,8 @@
         { name: 'Johor FM', url: 'https://14943.live.streamtheworld.com:443/JOHOR_FMAAC_SC', type: 'aac' },
         { name: 'Era', url: 'https://n06-us.rcs.revma.com/crec9cmbv4uvv/hls.m3u8', type: 'm3u8' },
         { name: 'Era FM Sarawak', url: 'https://n05-us.rcs.revma.com/bkqfqkrbv4uvv/hls.m3u8', type: 'm3u8' },
-        { name: 'Era FM Sabah', url: 'https://stream-eu-a.rcs.revma.com/4p3nqmmbv4uvv/18_1oxzafird6r4w02/playlist.m3u8', type: 'm3u8' },
-        { name: 'Hot FM', url: 'https://n09.rcs.revma.com/drakdf8mtd3vv/9_15wt5oojtyqo002/playlist.m3u8', type: 'm3u8' },
+        { name: 'Era FM Sabah', url: 'https://stream.rcs.revma.com/4p3nqmmbv4uvv/hls.m3u8', type: 'm3u8' },
+        { name: 'Hot FM', url: 'https://stream.rcs.revma.com/drakdf8mtd3vv/hls.m3u8', type: 'm3u8' },
         { name: 'Sinar', url: 'https://n01.rcs.revma.com/azatk0tbv4uvv/1_11a5yc3kn9ion02/playlist.m3u8', type: 'm3u8' },
         { name: 'Gegar', url: 'https://n04.rcs.revma.com/cn0zcqsbv4uvv/4_1l8b0uuius0ad02/playlist.m3u8', type: 'm3u8' },
         { name: 'Suria FM', url: 'https://22243.live.streamtheworld.com:443/SURIA_FM.mp3', type: 'mp3' },
@@ -340,18 +350,18 @@
         { name: 'Fly FM', url: 'https://n10-us.rcs.revma.com/q17aka9mtd3vv', type: 'aac' },
         { name: 'Mix FM', url: 'https://n06.rcs.revma.com/v5pq3htbv4uvv/6_18aiu7hejxpf402/playlist.m3u8', type: 'm3u8' },
         { name: 'Lite FM', url: 'https://stream.rcs.revma.com/2483gbtbv4uvv/hls.m3u8', type: 'm3u8' },
-        { name: 'My FM', url: 'https://n08.rcs.revma.com/hc3unrtbv4uvv/8_1xcfbljp5h4kh02/playlist.m3u8', type: 'm3u8' },
-        { name: 'Eight FM', url: 'https://n08.rcs.revma.com/qp0xrd9mtd3vv/8_18nbo6343bsv702/playlist.m3u8', type: 'm3u8' },
+        { name: 'My FM', url: 'https://stream.rcs.revma.com/hc3unrtbv4uvv/hls.m3u8', type: 'm3u8' },
+        { name: 'Eight FM', url: 'https://stream.rcs.revma.com/qp0xrd9mtd3vv/hls.m3u8', type: 'm3u8' },
         { name: '988 FM', url: 'https://22243.live.streamtheworld.com:443/988_FM.mp3', type: 'mp3' },
         { name: 'Ai FM', url: 'https://22283.live.streamtheworld.com:443/AI_FMAAC_SC', type: 'aac' },
         { name: 'Melody FM', url: 'https://n05.rcs.revma.com/2u1n6dtbv4uvv/5_bl5fx9vxqa7002/playlist.m3u8', type: 'm3u8' },
         { name: 'Raaga FM', url: 'https://n06.rcs.revma.com/1ut6qwtbv4uvv/6_1grktyf0p5qpr02/playlist.m3u8', type: 'm3u8' },
         { name: 'Minnal FM', url: 'https://22283.live.streamtheworld.com:443/MINNAL_FMAAC_SC', type: 'aac' },
         { name: 'Best FM', url: 'https://n05-us.rcs.revma.com/h34x4kgg9hhvv', type: 'aac' },
-        { name: 'Kool 101', url: 'https://n08.rcs.revma.com/3930238mtd3vv/8_2whawsg3fhmw02/playlist.m3u8', type: 'm3u8' },
+        { name: 'Kool 101', url: 'https://stream.rcs.revma.com/3930238mtd3vv/hls.m3u8', type: 'm3u8' },
         { name: 'Traxx FM', url: 'https://22273.live.streamtheworld.com:443/TRAXX_FMAAC_SC', type: 'aac' },
         { name: 'Manis FM', url: 'https://n04.rcs.revma.com/nzgauqq1v7zuv?rj-ttl=5&rj-tok=AAABk0iQHXoAHiTOyor8YOoWlA', type: 'mp3' },
-        { name: 'Molek FM', url: 'https://n09.rcs.revma.com/z56xa78mtd3vv/9_13apqo12zyyxc02/playlist.m3u8', type: 'm3u8' },
+        { name: 'Molek FM', url: 'https://stream.rcs.revma.com/z56xa78mtd3vv/hls.m3u8', type: 'm3u8' },
         { name: 'Klasik FM', url: 'https://22253.live.streamtheworld.com:443/RADIO_KLASIKAAC.aac', type: 'aac' },
         { name: 'Nasional FM', url: 'https://22253.live.streamtheworld.com:443/NASIONAL_FMAAC_SC', type: 'aac' },
         { name: 'Kelantan FM', url: 'https://22253.live.streamtheworld.com/KELANTAN_FMAAC.aac', type: 'aac' },
@@ -370,40 +380,36 @@
         { name: 'Awani FM', url: 'https://d2idp3hzkhjpih.cloudfront.net/out/v1/4b85d9c2bf97413eb0c9fd875599b837/index_3.m3u8', type: 'm3u8' },
         { name: 'Wai FM iban', url: 'https://22283.live.streamtheworld.com:443/WAI_FM_IBANAAC.aac', type: 'aac' },
         { name: 'GoXuan', url: 'https://n07a-eu.rcs.revma.com/xt9nhzsbv4uvv/7_1kpxic2j08fx102/playlist.m3u8?rj-ttl=5&rj-tok=AAABk0ivpMMAofdsXSo_Xm0zMQ', type: 'm3u8' },
-        { name: 'Sinar FM Rock Kapak', url: 'https://n26a-eu.rcs.revma.com/rz43weh811uvv/38_lwj92qdqradk02/main/173487890.aac', type: 'aac' },
+        { name: 'Sinar FM Rock Kapak', url: 'https://stream.rcs.revma.com/azatk0tbv4uvv/hls.m3u8', type: 'm3u8' },
         { name: 'Cats FM', url: 'https://n05.rcs.revma.com/51qe53rv0y3vv.m4a', type: 'm4a' },
         { name: 'Bapakku FM', url: 'https://servidor30-2.brlogic.com:7048/live', type: 'mp3' },
         { name: 'Mutiara FM', url: 'https://22243.live.streamtheworld.com/MUTIARA_FMAAC_SC', type: 'aac' },
-        { name: 'Bernama Radio', url: 'https://live.mana2.my/BernamaRadio/tracks-a1/mono.m3u8?token=1774728090-09905a319eb749eda993cf30f978cb4d-0-05ea29dbf8d3e843f85f969614fe4a11&auth_key=1774728090-09905a319eb749eda993cf30f978cb4d-0-04f33bb239bd8403b8af60dbc7fc9b2e', type: 'm3u8' },
-        { name: 'Sandakan FM', url: 'https://22273.live.streamtheworld.com/SANDAKAN_FMAAC_SC', type: 'aac' },
         { name: 'Perlis FM', url: 'https://22243.live.streamtheworld.com/PERLIS_FMAAC_SC', type: 'aac' },
         { name: 'Kupi Kupi FM', url: 'https://n05.rcs.revma.com/axht8yawe1bwv?rj-ttl=5&rj-tok=AAABl9iJ47QAYuY0lBhb6a0OXw', type: 'mp3' },
         { name: 'Jei FM', url: 'https://usa3.fastcast4u.com/proxy/jeifm?mp=/stream/1/', type: 'mp3' },
         { name: 'Labuan FM', url: 'https://22243.live.streamtheworld.com/LABUAN_FMAAC_SC', type: 'aac' },
         { name: 'Rakita FM', url: 'https://22243.live.streamtheworld.com:443/RAKITAAAC_SC', type: 'aac' },
-        { name: 'Osai FM', url: 'https://stream-eu-a.rcs.revma.com/60s783vbv4uvv/22_vi0k2u9iyuoj02/playlist.m3u8', type: 'm3u8' },
+        { name: 'Osai FM', url: 'https://stream.rcs.revma.com/60s783vbv4uvv/hls.m3u8', type: 'm3u8' },
         { name: 'Oli 96.8', url: 'https://22393.live.streamtheworld.com/OLI968FMAAC.aac', type: 'aac' },
         { name: 'Tawau FM', url: 'https://22253.live.streamtheworld.com/TAWAU_FMAAC.aac', type: 'aac' },
         { name: 'Kristal FM', url: 'https://play.thestreamtech.com:7038/index.html', type: 'mp3' },
         { name: 'Buletin FM', url: 'https://stream.rcs.revma.com/3930238mtd3vv/hls.m3u8', type: 'm3u8' },
         { name: 'Love 972', url: 'https://28453.live.streamtheworld.com/LOVE972FM_PREM.aac', type: 'aac' },
-        { name: 'India Beat FM', url: 'https://stream-eu-a.rcs.revma.com/hrcdg9ubv4uvv/32_l87jk9e4xju502/playlist.m3u8', type: 'm3u8' },
-        { name: 'Classic Rock FM', url: 'https://stream-eu-a.rcs.revma.com/fk3507vbv4uvv/21_123cdbkwmeooj02/playlist.m3u8', type: 'm3u8' },
+        { name: 'India Beat FM', url: 'https://stream.rcs.revma.com/hrcdg9ubv4uvv/hls.m3u8', type: 'm3u8' },
+        { name: 'Classic Rock FM', url: 'https://stream.rcs.revma.com/fk3507vbv4uvv/hls.m3u8', type: 'm3u8' },
         { name: '987 FM', url: 'https://28443.live.streamtheworld.com/987FM_PREM.aac', type: 'aac' },
         { name: 'YES 933', url: 'https://28313.live.streamtheworld.com/YES933_PREM.aac', type: 'aac' },
         { name: 'Red FM (Kuching)', url: 'https://22273.live.streamtheworld.com/RED_FMAAC.aac', type: 'aac' },
         { name: '883 FM', url: 'https://22283.live.streamtheworld.com/883JIA.mp3', type: 'mp3' },
-        { name: 'Gold FM', url: 'https://stream-eu-a.rcs.revma.com/fxq2n9tbv4uvv/32_t9ako5786llk02/playlist.m3u8', type: 'm3u8' },
+        { name: 'Gold FM', url: 'https://stream.rcs.revma.com/fxq2n9tbv4uvv/hls.m3u8', type: 'm3u8' },
         { name: 'UFM 100.3', url: 'https://22283.live.streamtheworld.com/UFM_1003AAC.aac', type: 'aac' },
         { name: 'Kenyalang FM', url: 'https://stream.rcs.revma.com/qyg9zmvbv4uvv/hls.m3u8', type: 'm3u8' },
         { name: 'Langkawi FM', url: 'https://22273.live.streamtheworld.com/LANGKAWI_FMAAC.aac', type: 'aac' },
         { name: 'Bayu FM', url: 'https://stream-eu-a.rcs.revma.com/ywpe7mqb54uvv/6_glpo8niyqr7e02/playlist.m3u8', type: 'm3u8' },
-        { name: 'MyFriends FM', url: 'https://cast3.asurahosting.com/proxy/myfriend/stream', type: 'mp3' },
         { name: 'RADIOROSAK', url: 'https://radiorosak.radioca.st/stream', type: 'mp3' },
         { name: 'Jazz FM', url: 'https://stream.rcs.revma.com/c718dfvbv4uvv/hls.m3u8', type: 'm3u8' },
         { name: 'Jazz Lounge FM', url: 'https://eu8.fastcast4u.com/proxy/lch?mp=/1', type: 'mp3' },
         { name: 'Opus FM', url: 'https://stream.rcs.revma.com/aqvp4yvbv4uvv/hls.m3u8', type: 'm3u8' },
-        { name: 'Pilihan FM', url: 'https://d2kziuzkf9oizb.cloudfront.net/rd003/playlist.m3u8', type: 'm3u8' },
         { name: 'MyKampus FM', url: 'https://usa10.fastcast4u.com/voicespl', type: 'mp3' }
       ];
 
@@ -419,7 +425,6 @@
       const searchInput = document.getElementById('searchInput');
       const stationsGrid = document.getElementById('stationsGrid');
       const loading = document.getElementById('loading');
-      const errorMsg = document.getElementById('errorMessage');
       const allTab = document.getElementById('allStationsTab');
       const favTab = document.getElementById('favoritesTab');
       const favoritesBtn = document.getElementById('favoritesBtn');
@@ -453,12 +458,12 @@
       }
 
       // Fungsi notifikasi yang konsisten
-      function showNotification(message) {
+      function showNotification(message, isError = false) {
         // Buang notifikasi sedia ada
         document.querySelectorAll('.notification').forEach(el => el.remove());
         
         const notif = document.createElement('div');
-        notif.className = 'notification';
+        notif.className = isError ? 'notification error' : 'notification';
         notif.innerText = message;
         document.body.appendChild(notif);
         
@@ -521,7 +526,7 @@
         if (activeCard) activeCard.classList.add('active');
 
         loading.style.display = 'block';
-        errorMsg.style.display = 'none';
+        document.querySelectorAll('.notification.error').forEach(el => el.remove());
 
         const playStream = () => {
           audio.play().then(() => {
@@ -531,8 +536,7 @@
           }).catch(err => {
             console.warn(err);
             loading.style.display = 'none';
-            errorMsg.style.display = 'block';
-            errorMsg.innerText = 'Ralat main balik. Sila cuba stesen lain.';
+            showNotification('Ralat main balik. Sila cuba stesen lain.', true);
             updatePlayState(false);
           });
         };
@@ -544,8 +548,7 @@
           hls.on(Hls.Events.MANIFEST_PARSED, playStream);
           hls.on(Hls.Events.ERROR, (ev, data) => {
             console.error('HLS error', data);
-            errorMsg.style.display = 'block';
-            errorMsg.innerText = 'Gagal memuat strim HLS.';
+            showNotification('Gagal memuat strim HLS.', true);
             loading.style.display = 'none';
           });
         } else {
@@ -576,7 +579,7 @@
           audio.play().then(() => {
             updatePlayState(true);
             showNotification('Radio dimainkan'); // NOTIF DIMAINKAN
-          }).catch(e => showNotification('Ralat main'));
+          }).catch(e => showNotification('Ralat main', true));
         } else {
           audio.pause();
           updatePlayState(false);
