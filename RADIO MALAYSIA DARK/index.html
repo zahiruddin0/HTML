@@ -226,20 +226,24 @@
       padding: 20px; background: #000; min-height: 300px;
     }
     .station-card {
-      background: #111; border: 2px solid #333; border-radius: 10px; padding: 15px 10px;
+      background: #111; border: 2px solid #333; border-radius: 10px; padding: 28px 12px;
       text-align: center; cursor: pointer; font-weight: 500; color: #fff; position: relative;
+      display: flex; align-items: center; justify-content: center; min-height: 78px;
       transition: 0.2s;
     }
     .station-card:hover { border-color: #fff; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(255,255,255,0.1); }
     .station-card.active { background: #fff; color: #000; border-color: #fff; }
 
     .favorite-btn {
-      position: absolute; top: 5px; right: 8px; background: none; border: none; color: #666;
-      font-size: 1.2rem; cursor: pointer; transition: 0.2s; width: 30px; height: 30px;
+      position: absolute; top: 3px; right: 3px; background: none; border: none; color: #666;
+      font-size: 0.95rem; cursor: pointer; transition: 0.2s; width: 24px; height: 24px;
       display: flex; align-items: center; justify-content: center; border-radius: 50%;
     }
     .favorite-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
     .favorite-btn.active { color: #fff; }
+    .station-card.active .favorite-btn { color: #666; }
+    .station-card.active .favorite-btn:hover { color: #000; background: rgba(0,0,0,0.1); }
+    .station-card.active .favorite-btn.active { color: #000; }
 
     .loading {
       position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
@@ -258,8 +262,63 @@
     @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
 
     @media (max-width: 768px) {
-      .stations-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-      .player-controls { flex-direction: column; }
+      body { padding: 10px; }
+
+      .header { padding: 14px 12px; }
+      .header h1 { font-size: 1.35rem; }
+      .header p { font-size: 0.75rem; margin-top: 2px; }
+
+      .player-section { padding: 12px 10px; }
+      .player-controls {
+        flex-direction: row;
+        flex-wrap: nowrap;
+        gap: 6px;
+        margin-bottom: 10px;
+      }
+      .play-btn { padding: 8px 12px; font-size: 0.8rem; gap: 5px; }
+      .current-station {
+        padding: 8px 10px; min-width: 0; flex: 1 1 auto; font-size: 0.78rem;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      #stationName { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .bar { width: 2px; height: 10px; }
+      .volume-control { padding: 6px 8px; gap: 5px; }
+      .volume-slider { width: 54px; }
+      .volume-slider::-webkit-slider-thumb { width: 12px; height: 12px; }
+
+      .additional-controls { margin-top: 10px; gap: 8px; }
+      .control-btn { padding: 6px 10px; font-size: 0.75rem; gap: 5px; border-width: 1px; }
+      #favoritesText { min-width: 82px; font-size: 0.75rem; }
+      .sleep-timer-dropdown { width: min(280px, 82vw); padding: 10px; }
+      .timer-options { gap: 6px; }
+      .timer-option, .custom-timer-input, #cancelTimer { padding: 8px; font-size: 0.8rem; }
+
+      .tabs { margin: 0 10px; }
+      .tab { padding: 8px 12px; font-size: 0.85rem; }
+      .search-section { padding: 12px 10px; }
+
+      .stations-grid {
+        grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+        gap: 8px;
+        padding: 10px;
+      }
+      .station-card {
+        padding: 26px 6px;
+        min-height: 66px;
+        font-size: 0.78rem;
+        line-height: 1.25;
+        border-radius: 8px;
+        overflow-wrap: break-word;
+      }
+      .favorite-btn {
+        top: 2px; right: 2px;
+        width: 24px; height: 24px;
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .stations-grid { grid-template-columns: repeat(2, 1fr); }
     }
   </style>
 </head>
