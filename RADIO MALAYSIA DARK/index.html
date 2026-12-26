@@ -3,7 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#000000">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="Radio Malaysia">
   <title>Radio Malaysia · strim langsung</title>
+  <!-- PWA -->
+  <link rel="manifest" href="manifest.webmanifest">
   <!-- Favicon -->
   <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/zahiruddin0/HTML-2/refs/heads/main/PROFILE%20ZAHIRUDDIN/ZAHIRUDDIN.jpg">
   <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/zahiruddin0/HTML-2/refs/heads/main/PROFILE%20ZAHIRUDDIN/ZAHIRUDDIN.jpg">
@@ -22,6 +28,12 @@
 
     html {
       scrollbar-gutter: stable;
+    }
+
+    /* Mini-Lenis aktif: elak konflik dengan scroll-behavior: smooth natif/CSS */
+    html.lenis,
+    html.lenis-smooth {
+      scroll-behavior: auto;
     }
 
     body {
@@ -207,6 +219,111 @@
     }
     .timer-display.active { display: block; }
 
+    /* maintenance mode */
+    .maintenance-panel {
+      display: none;
+      margin: 0 20px 10px;
+      padding: 14px;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 12px;
+    }
+    .maintenance-panel.active { display: block; }
+    .maintenance-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .maintenance-title { font-weight: 600; color: #fff; }
+    .maintenance-title i { margin-right: 8px; color: #ddd; }
+    .maintenance-summary { color: #ccc; font-size: 0.9rem; }
+    .maintenance-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .control-btn.small {
+      padding: 7px 12px;
+      font-size: 0.82rem;
+      border-width: 1px;
+    }
+    .control-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+    .maintenance-progress {
+      width: 100%;
+      height: 8px;
+      background: #222;
+      border: 1px solid #333;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .maintenance-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #888, #fff);
+      transition: width 0.2s ease;
+    }
+    .maintenance-note {
+      color: #999;
+      font-size: 0.78rem;
+      line-height: 1.4;
+    }
+    .info-panel {
+      display: none;
+      margin: 0 20px 10px;
+      padding: 14px;
+      background: #111;
+      border: 1px solid #333;
+      border-radius: 12px;
+    }
+    .info-panel.active { display: block; }
+    .info-grid { display: grid; gap: 8px; margin-bottom: 10px; }
+    .info-row {
+      display: grid;
+      grid-template-columns: 110px 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 8px 0;
+      border-bottom: 1px dashed #2a2a2a;
+    }
+    .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+    .info-label { color: #aaa; font-size: 0.82rem; }
+    .info-value { color: #fff; font-size: 0.86rem; word-break: break-word; }
+    .info-url { color: #cfcfcf; font-size: 0.78rem; word-break: break-all; }
+    .station-status {
+      position: absolute;
+      left: 6px;
+      top: 5px;
+      font-size: 0.62rem;
+      padding: 2px 6px;
+      border-radius: 999px;
+      border: 1px solid #444;
+      background: #0b0b0b;
+      color: #bbb;
+      display: none;
+      pointer-events: none;
+      max-width: calc(100% - 34px);
+      white-space: nowrap;
+    }
+    .maintenance-panel.active ~ .stations-grid .station-status,
+    .maintenance-mode .station-status { display: inline-block; }
+    .station-card.status-ok { border-color: #4caf50; box-shadow: inset 0 0 0 1px rgba(76,175,80,0.25); }
+    .station-card.status-bad { border-color: #d9534f; box-shadow: inset 0 0 0 1px rgba(217,83,79,0.25); }
+    .station-card.status-checking { border-color: #f0ad4e; }
+    .station-status.ok { color: #8fe39a; border-color: #2e6b3a; background: #0d1a10; }
+    .station-status.bad { color: #ff9b9b; border-color: #6b2e2e; background: #1a0d0d; }
+    .station-status.checking { color: #ffd38a; border-color: #6b5a2e; background: #1a160d; }
+    .station-status.unknown { color: #bbb; border-color: #444; background: #111; }
+
     /* tabs & search */
     .tabs { display: flex; justify-content: center; gap: 10px; margin: 0 20px; border-bottom: 1px solid #333; }
     .tab {
@@ -350,6 +467,16 @@
         font-size: 0.72rem;
       }
       .credit { padding: 12px 10px 18px; font-size: 0.72rem; }
+
+      .info-panel { margin: 0 10px 8px; padding: 10px; }
+      .info-row { grid-template-columns: 92px 1fr; gap: 6px; }
+      .info-label, .info-value, .info-url { font-size: 0.74rem; }
+      .maintenance-panel { margin: 0 10px 8px; padding: 10px; }
+      .maintenance-title { font-size: 0.9rem; }
+      .maintenance-summary { font-size: 0.78rem; }
+      .maintenance-note { font-size: 0.72rem; }
+      .control-btn.small { padding: 6px 9px; font-size: 0.72rem; }
+      .station-status { font-size: 0.56rem; padding: 1px 5px; top: 4px; left: 4px; }
     }
 
     @media (max-width: 340px) {
@@ -407,6 +534,8 @@
           </div>
         </div>
         <button class="control-btn" id="favoritesBtn"><i class="fas fa-heart"></i><span id="favoritesText">Kegemaran</span></button>
+        <button class="control-btn" id="infoBtn"><i class="fas fa-circle-info"></i><span id="infoText">Info</span></button>
+        <button class="control-btn" id="maintenanceBtn"><i class="fas fa-screwdriver-wrench"></i><span id="maintenanceText">Maintenance Mode</span></button>
       </div>
     </div>
 
@@ -420,6 +549,41 @@
         <div class="search-icon"><i class="fas fa-search"></i></div>
       </div>
     </div>
+
+    <div class="info-panel" id="infoPanel">
+      <div class="maintenance-header">
+        <div class="maintenance-title"><i class="fas fa-circle-info"></i> Info Stesen</div>
+        <div class="maintenance-summary" id="infoSummary">Pilih stesen untuk lihat info</div>
+      </div>
+      <div class="info-grid">
+        <div class="info-row"><span class="info-label">Nama</span><span class="info-value" id="infoName">-</span></div>
+        <div class="info-row"><span class="info-label">Jenis</span><span class="info-value" id="infoType">-</span></div>
+        <div class="info-row"><span class="info-label">Now Playing</span><span class="info-value" id="infoNowPlaying">-</span></div>
+        <div class="info-row"><span class="info-label">Sumber</span><span class="info-value" id="infoSource">-</span></div>
+        <div class="info-row"><span class="info-label">URL</span><span class="info-value info-url" id="infoUrl">-</span></div>
+        <div class="info-row"><span class="info-label">Status</span><span class="info-value" id="infoStatus">-</span></div>
+      </div>
+      <div class="maintenance-note" id="infoNote">Sumber terus (tanpa proksi): HLS #EXTINF / ID3, API SYOK (api.syok.my), API Audio+ (player/current), Shoutcast RADIOROSAK. Stesen lain (RTM/ACRCloud, Shoutcast biasa, ICY MP3/AAC) memerlukan proksi metadata — rujuk RADIO_SOURCES.md &amp; metadata-proxy-example.js.</div>
+    </div>
+
+    <div class="maintenance-panel" id="maintenancePanel">
+      <div class="maintenance-header">
+        <div class="maintenance-title"><i class="fas fa-screwdriver-wrench"></i> Maintenance Mode</div>
+        <div class="maintenance-summary" id="maintenanceSummary">Belum disemak</div>
+      </div>
+      <div class="maintenance-actions">
+        <button class="control-btn small" id="maintenanceStartBtn"><i class="fas fa-play"></i> Mula Semak</button>
+        <button class="control-btn small" id="maintenanceRetryBadBtn"><i class="fas fa-rotate-right"></i> Semak Semula Rosak</button>
+        <button class="control-btn small" id="maintenanceStopBtn" disabled><i class="fas fa-stop"></i> Henti</button>
+        <button class="control-btn small" id="maintenanceShowBadBtn"><i class="fas fa-triangle-exclamation"></i> Tunjuk Rosak Sahaja</button>
+        <button class="control-btn small" id="maintenanceResetBtn"><i class="fas fa-rotate-left"></i> Reset</button>
+      </div>
+      <div class="maintenance-progress">
+        <div class="maintenance-progress-bar" id="maintenanceProgressBar"></div>
+      </div>
+      <div class="maintenance-note" id="maintenanceNote">Semakan cuba memuat setiap strim secara senyap (timeout 15 saat, 2 serentak, 1 percubaan semula). Ia tidak mengganggu stesen yang sedang dimainkan. Jika internet perlahan, guna “Semak Semula Rosak”.</div>
+    </div>
+
     <div class="stations-grid" id="stationsGrid"></div>
   </div>
   <footer class="credit"><i class="fas fa-radio"></i>Made by <strong>Zahir</strong></footer>
@@ -471,7 +635,7 @@
         { name: 'Sabah FM', url: 'https://22253.live.streamtheworld.com:443/SABAH_FMAAC.aac', type: 'aac' },
         { name: 'Sabah VFM', url: 'https://22253.live.streamtheworld.com:443/SABAH_VFMAAC.aac', type: 'aac' },
         { name: 'Sarawak FM', url: 'https://22273.live.streamtheworld.com:443/SARAWAK_FMAAC.aac', type: 'aac' },
-        { name: 'BFM', url: 'https://n15.rcs.revma.com/s91qy9p0zs3vv.acc', type: 'aac' },
+        { name: 'BFM', url: 'https://22253.live.streamtheworld.com/BFMAAC.aac', type: 'aac' },
         { name: 'Awani FM', url: 'https://d2idp3hzkhjpih.cloudfront.net/out/v1/4b85d9c2bf97413eb0c9fd875599b837/index_3.m3u8', type: 'm3u8' },
         { name: 'Wai FM iban', url: 'https://22283.live.streamtheworld.com:443/WAI_FM_IBANAAC.aac', type: 'aac' },
         { name: 'GoXuan', url: 'https://n07a-eu.rcs.revma.com/xt9nhzsbv4uvv/7_1kpxic2j08fx102/playlist.m3u8?rj-ttl=5&rj-tok=AAABk0ivpMMAofdsXSo_Xm0zMQ', type: 'm3u8' },
@@ -505,7 +669,32 @@
         { name: 'Jazz FM', url: 'https://stream.rcs.revma.com/c718dfvbv4uvv/hls.m3u8', type: 'm3u8' },
         { name: 'Jazz Lounge FM', url: 'https://eu8.fastcast4u.com/proxy/lch?mp=/1', type: 'mp3' },
         { name: 'Opus FM', url: 'https://stream.rcs.revma.com/aqvp4yvbv4uvv/hls.m3u8', type: 'm3u8' },
-        { name: 'MyKampus FM', url: 'https://usa10.fastcast4u.com/voicespl', type: 'mp3' }
+        { name: 'MyKampus FM', url: 'https://usa10.fastcast4u.com/voicespl', type: 'mp3' },
+        { name: 'Sandakan FM', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SANDAKAN_FMAAC_SC', type: 'aac' },
+        { name: 'Keningau FM', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/KENINGAU_FM.mp3', type: 'mp3' },
+        { name: 'Miri FM', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/MIRI_FM.mp3', type: 'mp3' },
+        { name: 'Sibu FM', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SIBU_FM.mp3', type: 'mp3' },
+        { name: 'Bintulu FM', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/BINTULU_FM.mp3', type: 'mp3' },
+        { name: 'Wai FM Bidayuh', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/WAI_FM_BK.mp3', type: 'mp3' },
+        { name: 'Radio KPKT', url: 'http://listen.kpkt.gov.my:8000/stream', type: 'mp3' },
+        { name: 'Nasyid FM', url: 'http://stereo.nasyidfm.com:8000/stream.nsv', type: 'aac' },
+        { name: 'Amboi FM', url: 'https://amboifm.iradio.work:8000/stream', type: 'aac' },
+        { name: 'Radio MPSepang', url: 'https://listen.radioking.com/radio/668203/stream/732199', type: 'mp3' },
+        { name: 'LIMBANGfm', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/LIMBANGAAC.m3u8', type: 'm3u8' },
+        { name: 'SRI AMANfm', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/SRIAMAN_FMAAC.m3u8', type: 'm3u8' },
+        { name: 'Radio Muzik', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/MUZIKFMAAC.m3u8', type: 'm3u8' },
+        { name: 'Radio Bisnes', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOBISNESAAC.m3u8', type: 'm3u8' },
+        { name: 'Radio Gema Borneo', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_BORNEOAAC.m3u8', type: 'm3u8' },
+        { name: '3G FM', url: 'http://167.114.131.90:5232/;stream.aac', type: 'aac' },
+        { name: 'Gemersik FM', url: 'https://gemersikfm.iradio.work:8000/stream', type: 'mp3' },
+        { name: 'MACCFM.my', url: 'https://listen.radioking.com/radio/560261/stream/619850', type: 'mp3' },
+        { name: 'KCFM Radio', url: 'http://www.kcfm.org:8000/stream', type: 'mp3' },
+        { name: 'Alam Seni FM', url: 'http://s1.cmesolution.my:6178/stream.mp3', type: 'aac' },
+        { name: 'Rentak Pelangi Muzik FM', url: 'http://stream.tujuh.my/proxy/rpmfm/stream', type: 'aac' },
+        { name: 'Radio Iras FM', url: 'http://167.114.131.90:5300/stream', type: 'aac' },
+        { name: 'SkyChatzFM', url: 'http://java.skychatz.org:8080/;stream/1', type: 'mp3' },
+        { name: 'Perindu FM', url: 'http://167.114.131.90:5744/stream', type: 'aac' },
+        { name: 'Rentap Station', url: 'http://cloud.tujuh.my:8000/stream', type: 'aac' }
       ];
 
       // --- DOM elements ---
@@ -533,6 +722,26 @@
       const increaseBtn = document.getElementById('increaseMinutes');
       const decreaseBtn = document.getElementById('decreaseMinutes');
       const setCustomBtn = document.getElementById('setCustomTimer');
+      const infoBtn = document.getElementById('infoBtn');
+      const infoText = document.getElementById('infoText');
+      const infoPanel = document.getElementById('infoPanel');
+      const infoSummary = document.getElementById('infoSummary');
+      const infoName = document.getElementById('infoName');
+      const infoType = document.getElementById('infoType');
+      const infoNowPlaying = document.getElementById('infoNowPlaying');
+      const infoSource = document.getElementById('infoSource');
+      const infoUrl = document.getElementById('infoUrl');
+      const infoStatus = document.getElementById('infoStatus');
+      const maintenanceBtn = document.getElementById('maintenanceBtn');
+      const maintenanceText = document.getElementById('maintenanceText');
+      const maintenancePanel = document.getElementById('maintenancePanel');
+      const maintenanceSummary = document.getElementById('maintenanceSummary');
+      const maintenanceStartBtn = document.getElementById('maintenanceStartBtn');
+      const maintenanceRetryBadBtn = document.getElementById('maintenanceRetryBadBtn');
+      const maintenanceStopBtn = document.getElementById('maintenanceStopBtn');
+      const maintenanceShowBadBtn = document.getElementById('maintenanceShowBadBtn');
+      const maintenanceResetBtn = document.getElementById('maintenanceResetBtn');
+      const maintenanceProgressBar = document.getElementById('maintenanceProgressBar');
 
       // state
       let currentStation = null;
@@ -541,6 +750,18 @@
       let isShowingFavorites = false;
       let sleepInterval = null;
       let remainingSeconds = 0;
+
+      // maintenance mode state
+      let maintenanceMode = false;
+      let maintenanceRunning = false;
+      let maintenanceRunId = 0; // token semakan: batalkan semua callback/worker dari run lama
+      let maintenanceShowBadOnly = false;
+      const stationStatus = new Map(); // name -> {status: 'unknown'|'checking'|'ok'|'bad', detail?: string}
+      const MAINTENANCE_TIMEOUT_MS = 15000;
+      const MAINTENANCE_CONCURRENCY = 2;
+      const MAINTENANCE_RETRY = 1;
+      const isMaintenanceRunActive = (runId) => runId === maintenanceRunId;
+      const maintenanceCleanups = new Set(); // pembatalan aktif bagi ujian strim yang sedang berjalan
 
       // load favorites
       try {
@@ -578,14 +799,49 @@
       }
 
       // render
+      function getStatus(name) {
+        return stationStatus.get(name) || { status: 'unknown' };
+      }
+
+      function statusLabel(status) {
+        if (status === 'ok') return 'OK';
+        if (status === 'bad') return 'ROSAK';
+        if (status === 'checking') return 'SEMAK...';
+        return 'BELUM';
+      }
+
       function renderStations(list) {
-        stationsGrid.innerHTML = list.map(s => {
+        const visible = (maintenanceMode && maintenanceShowBadOnly)
+          ? list.filter(s => getStatus(s.name).status === 'bad')
+          : list;
+
+        stationsGrid.innerHTML = visible.map(s => {
           const isFav = favorites.has(s.name);
-          return `<div class="station-card" data-name="${s.name}">
+          const st = getStatus(s.name);
+          const showStatus = maintenanceMode && st.status !== 'unknown';
+          const statusClass = showStatus ? ` status-${st.status}` : '';
+          const badge = maintenanceMode
+            ? `<span class="station-status ${st.status}" title="${(st.detail || statusLabel(st.status)).replace(/"/g, '&quot;')}">${statusLabel(st.status)}</span>`
+            : '';
+          return `<div class="station-card${statusClass}" data-name="${s.name}">
+            ${badge}
             <button class="favorite-btn ${isFav ? 'active' : ''}" data-name="${s.name}"><i class="fas fa-heart"></i></button>
             <span class="station-name">${s.name}</span>
           </div>`;
         }).join('');
+
+        if (visible.length === 0) {
+          const msg = (maintenanceMode && maintenanceShowBadOnly)
+            ? '<div style="grid-column:1/-1;color:#aaa;text-align:center;padding:20px;border:1px dashed #333;border-radius:10px;">Tiada stesen rosak ditemui (berdasarkan semakan semasa).</div>'
+            : '<div style="grid-column:1/-1;color:#aaa;text-align:center;padding:20px;border:1px dashed #333;border-radius:10px;">Tiada stesen ditemui.</div>';
+          stationsGrid.innerHTML = msg;
+        }
+
+        if (currentStation) {
+          const activeCard = document.querySelector(`.station-card[data-name="${CSS.escape(currentStation.name)}"]`);
+          if (activeCard) activeCard.classList.add('active');
+        }
+
         document.querySelectorAll('.station-card').forEach(card => {
           card.addEventListener('click', (e) => {
             if (e.target.closest('.favorite-btn')) return;
@@ -619,8 +875,270 @@
         return source.filter(s => s.name.toLowerCase().includes(term));
       }
 
+      // ---- Info / metadata ----
+      function parseID3Samples(samples) {
+        if (!samples || !samples.length) return '';
+        try {
+          // Gabungkan semua ID3 chunk (boleh terpecah)
+          let bytes = new Uint8Array(0);
+          for (const s of samples) {
+            const data = s.data instanceof Uint8Array ? s.data : new Uint8Array(s.data || []);
+            const merged = new Uint8Array(bytes.length + data.length);
+            merged.set(bytes); merged.set(data, bytes.length);
+            bytes = merged;
+          }
+          if (bytes.length < 10) return '';
+          const textDecoder = new TextDecoder('utf-8', { fatal: false });
+          // ID3v2 header: "ID3" + ver(2) + flags(1) + size(4 synchsafe)
+          if (bytes[0] !== 73 || bytes[1] !== 68 || bytes[2] !== 51) return '';
+          const size = ((bytes[6] & 0x7f) << 21) | ((bytes[7] & 0x7f) << 14) | ((bytes[8] & 0x7f) << 7) | (bytes[9] & 0x7f);
+          let p = 10;
+          const end = Math.min(bytes.length, 10 + size);
+          const frames = [];
+          while (p + 10 <= end) {
+            const id = textDecoder.decode(bytes.subarray(p, p + 4));
+            const fsize = (bytes[p + 4] << 24) | (bytes[p + 5] << 16) | (bytes[p + 6] << 8) | bytes[p + 7];
+            if (!/^[A-Z0-9]{4}$/.test(id) || fsize <= 0 || p + 10 + fsize > end) break;
+            const body = bytes.subarray(p + 10, p + 10 + fsize);
+            const enc = body[0];
+            let txt = '';
+            if (enc === 0 || enc === 3) txt = textDecoder.decode(body.subarray(1)).replace(/\0+$/, '');
+            else if (enc === 1 || enc === 2) {
+              // UTF-16 with BOM
+              try { txt = new TextDecoder(enc === 1 ? 'utf-16le' : 'utf-16be').decode(body.subarray(1)).replace(/\0+$/, ''); } catch (e) {}
+            }
+            txt = txt.trim();
+            if (txt) frames.push({ id, txt });
+            p += 10 + fsize;
+          }
+          const title = frames.find(f => f.id === 'TIT2' || f.id === 'TXXX:TITLE' || f.id === 'TT2');
+          const artist = frames.find(f => f.id === 'TPE1' || f.id === 'TXXX:ARTIST' || f.id === 'TP1');
+          const streamTitle = frames.find(f => f.id === 'TXXX:StreamTitle');
+          if (artist && title) return `${artist.txt} - ${title.txt}`;
+          if (title) return title.txt;
+          if (streamTitle) return streamTitle.txt;
+          return frames.length ? frames.map(f => f.txt).join(' · ').slice(0, 160) : '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      // ---- Peta sumber metadata (disemak 2026-12-25; rujuk RADIO_SOURCES.md) ----
+      // Semua endpoint di bawah disokong terus oleh browser (CORS *) kecuali kumpulan PROXIED.
+      const SYOK_API = {
+        'Era': 'era', 'Era FM Sarawak': 'amp-era-kch', 'Era FM Sabah': 'amp-era-kk',
+        'Sinar': 'sinar', 'Sinar FM Rock Kapak': 'sinar', 'Gegar': 'gegar',
+        'Zayan': 'zayan', 'Hitz FM': 'hitz', 'Mix FM': 'mix', 'Lite FM': 'lite',
+        'My FM': 'my', 'Melody FM': 'amp-melody', 'Raaga FM': 'raaga',
+        'GoXuan': 'goxuan', 'Osai FM': 'dvr_osai', 'India Beat FM': 'dvr_india',
+        'Classic Rock FM': 'dvr_rock', 'Gold FM': 'dvr_gold',
+        'Kenyalang FM': 'dvr_kenyalang', 'Bayu FM': 'dvr_bayu',
+        'Jazz FM': 'dvr_jazz', 'Opus FM': 'dvr_opus'
+      };
+      // Stesen yang now-playing kosong tetapi ada playouthistory (CORS *).
+      const SYOK_HISTORY = { 'My FM': 'myfm', 'Melody FM': 'amp-melody' };
+      const MPA_API = {
+        'Ikim FM': 'ikimfm.audioplus.audio', 'Best FM': 'bestfm.audioplus.audio',
+        'Cats FM': 'catsfm.audioplus.audio', 'Kupi Kupi FM': 'kupikupifm.audioplus.audio',
+        'Rakita FM': 'rakita.audioplus.audio'
+      };
+      const SHOUTCAST_DIRECT = {
+        'RADIOROSAK': 'https://radiorosak.radioca.st/stats?sid=1'
+      };
+      // Stesen yang metadata asalnya tidak memberi CORS / memerlukan proksi.
+      const RTM_NAMES = [
+        'Johor FM', 'Asyik FM', 'Ai FM', 'Minnal FM', 'Traxx FM', 'Klasik FM',
+        'Nasional FM', 'Kelantan FM', 'Terengganu FM', 'Pahang FM', 'Kedah FM',
+        'Perak FM', 'KL FM', 'Selangor FM', 'Negeri FM', 'Melaka FM', 'Sabah FM',
+        'Sabah VFM', 'Sarawak FM', 'Wai FM iban', 'Mutiara FM', 'Perlis FM',
+        'Labuan FM', 'Oli 96.8', 'Tawau FM', 'Red FM (Kuching)', '883 FM',
+        'UFM 100.3', 'Langkawi FM', 'Sandakan FM', 'Keningau FM', 'Miri FM',
+        'Sibu FM', 'Bintulu FM', 'Wai FM Bidayuh', 'LIMBANGfm', 'SRI AMANfm',
+        'Radio Muzik', 'Radio Bisnes', 'Radio Gema Borneo'
+      ];
+      const PROXY_SHOUTCAST = {
+        'Amboi FM': 'https://amboifm.iradio.work:8000/stats?sid=1',
+        'Gemersik FM': 'https://gemersikfm.iradio.work:8000/stats?sid=1',
+        '3G FM': 'http://167.114.131.90:5232/stats?sid=1',
+        'Radio KPKT': 'http://listen.kpkt.gov.my:8000/stats?sid=1',
+        'Nasyid FM': 'http://stereo.nasyidfm.com:8000/stats?sid=1',
+        'Jei FM': 'https://usa3.fastcast4u.com/proxy/jeifm/stats?sid=1',
+        'Jazz Lounge FM': 'https://eu8.fastcast4u.com/proxy/lch/stats?sid=1'
+      };
+      const PROXY_OTHER = {
+        'Hot FM': 'Media Prima /player/current (Referer)',
+        'Fly FM': 'Media Prima /player/current (Referer)',
+        'Kool 101': 'Media Prima /player/current (Referer)',
+        'Molek FM': 'Media Prima /player/current (Referer)',
+        'Eight FM': 'Media Prima /player/current (Referer)',
+        'Buletin FM': 'Media Prima /player/current (Referer)',
+        'Suria FM': 'ICY / online-radio.my',
+        '988 FM': 'ICY / online-radio.my',
+        'BFM': 'ListenLive 62201 / online-radio.my',
+        'Awani FM': 'Astro Awani (tiada API awam)',
+        'Manis FM': 'Revma ICY',
+        'Bapakku FM': 'Brlogic (tiada stats awam)',
+        'Kristal FM': 'thestreamtech ICY',
+        'Love 972': 'ICY / ListenLive',
+        '987 FM': 'Media Prima /player/current (status false)',
+        'YES 933': 'ICY / ListenLive',
+        'MyKampus FM': 'FastCast4u ICY',
+        'Radio MPSepang': 'RadioKing ID 668203 (ICY)'
+      };
+
+      function metadataLabel(station) {
+        if (!station) return '-';
+        const n = station.name;
+        const labels = [];
+        if (station.type === 'm3u8') labels.push('HLS #EXTINF/ID3');
+        if (SYOK_API[n]) labels.push('SYOK API');
+        if (MPA_API[n]) labels.push('Audio+ API');
+        if (SHOUTCAST_DIRECT[n]) labels.push('Shoutcast (CORS *)');
+        if (RTM_NAMES.includes(n)) labels.push('ACRCloud RTM (proksi)');
+        if (PROXY_SHOUTCAST[n]) labels.push('Shoutcast (proksi)');
+        if (PROXY_OTHER[n]) labels.push(PROXY_OTHER[n] + ' (proksi)');
+        return labels.length ? labels.join(' · ') : 'Tiada sumber diketahui';
+      }
+
+      let metaTimer = null;
+      let metaSeq = 0;
+      let hlsLiveMeta = false;
+
+      function setNowPlaying(text, sourceLabel) {
+        // Bila HLS #EXTINF/ID3 sudah memberi info masa nyata, jangan ditimpa API yang lebih lewat.
+        if (hlsLiveMeta && sourceLabel && !(sourceLabel.startsWith('HLS'))) return;
+        infoNowPlaying.textContent = text || 'Tiada metadata (sumber tidak membekalkan info lagu)';
+        if (sourceLabel) infoSource.textContent = sourceLabel;
+      }
+
+      function cleanMeta(text) {
+        return (text || '').replace(/\s+/g, ' ').replace(/[\u0000-\u001f]/g, '').trim();
+      }
+
+      function parseExtInfTitle(raw) {
+        if (!raw) return '';
+        const title = (raw.match(/title="([^"]*)"/) || [])[1] || '';
+        const artist = (raw.match(/artist="([^"]*)"/) || [])[1] || '';
+        const t = cleanMeta(title), a = cleanMeta(artist);
+        if (!t && !a) return '';
+        if (a && t && a !== t) return `${a} - ${t}`;
+        return t || a;
+      }
+
+      async function fetchJson(url, ms = 8000) {
+        const ctrl = new AbortController();
+        const id = setTimeout(() => ctrl.abort(), ms);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, mode: 'cors' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          return await res.json();
+        } finally { clearTimeout(id); }
+      }
+
+      async function fetchSyok(code, seq) {
+        const url = `https://api.syok.my/rx/custom/api/stream/v1/radio/now-playing/${encodeURIComponent(code)}`;
+        const j = await fetchJson(url);
+        let artist = cleanMeta(j && j.data && j.data.artist);
+        let track = cleanMeta(j && j.data && j.data.track);
+        if (!track && !artist && SYOK_HISTORY[code]) {
+          const hUrl = `https://api.syok.my/v1/radio/playouthistory?stationCode=${encodeURIComponent(SYOK_HISTORY[code])}&radioProvider=revma`;
+          const h = await fetchJson(hUrl);
+          const item = h && Array.isArray(h.data) && h.data.find(x => x && x.song && cleanMeta(x.song.track));
+          if (item) {
+            artist = cleanMeta(item.song.artist);
+            track = cleanMeta(item.song.track);
+          }
+        }
+        if (seq === metaSeq && (track || artist)) {
+          setNowPlaying(artist && track ? `${artist} - ${track}` : (track || artist), `SYOK API (${code})`);
+          return true;
+        }
+        return false;
+      }
+
+      async function fetchMpa(host, seq) {
+        const j = await fetchJson(`https://${host}/player/current`);
+        if (!j || j.status === false || !j.data) return false;
+        const track = cleanMeta(j.data.title || j.data.track);
+        const artist = cleanMeta(j.data.artist);
+        if (seq === metaSeq && (track || artist)) {
+          setNowPlaying(artist && track ? `${artist} - ${track}` : (track || artist), `Audio+ API (${host})`);
+          return true;
+        }
+        return false;
+      }
+
+      async function fetchShoutcast(url, seq) {
+        const res = await fetch(url, { mode: 'cors' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const xml = new DOMParser().parseFromString(await res.text(), 'text/xml');
+        const song = cleanMeta(xml.getElementsByTagName('SONGTITLE')[0] && xml.getElementsByTagName('SONGTITLE')[0].textContent);
+        if (seq === metaSeq && song) {
+          setNowPlaying(song, 'Shoutcast stats (CORS *)');
+          return true;
+        }
+        return false;
+      }
+
+      async function pollMetadata(station) {
+        if (!station || currentStation !== station) return;
+        if (station.type === 'm3u8' && hlsLiveMeta) return; // HLS #EXTINF/ID3 lebih tepat & masa nyata
+        const seq = ++metaSeq;
+        const n = station.name;
+        try {
+          if (SYOK_API[n] && await fetchSyok(SYOK_API[n], seq)) return;
+          if (MPA_API[n] && await fetchMpa(MPA_API[n], seq)) return;
+          if (SHOUTCAST_DIRECT[n] && await fetchShoutcast(SHOUTCAST_DIRECT[n], seq)) return;
+          if (seq !== metaSeq) return;
+          if (RTM_NAMES.includes(n)) {
+            setNowPlaying('Perlu proksi: ACRCloud RTM (tiada CORS)', metadataLabel(station));
+          } else if (PROXY_SHOUTCAST[n]) {
+            setNowPlaying('Perlu proksi: Shoutcast XML /stats?sid=1', metadataLabel(station));
+          } else if (PROXY_OTHER[n]) {
+            setNowPlaying('Perlu proksi: ' + PROXY_OTHER[n], metadataLabel(station));
+          } else {
+            setNowPlaying('Tiada metadata (strim tidak hantar info lagu)', metadataLabel(station));
+          }
+        } catch (err) {
+          // Jangan ganggu main balik; kebanyakan kegagalan ialah CORS/rangkaian.
+          console.debug('Metadata fetch skipped:', n, err && err.message);
+        }
+      }
+
+      function stopMetadataPolling() {
+        metaSeq++;
+        if (metaTimer) { clearInterval(metaTimer); metaTimer = null; }
+      }
+
+      function startMetadataPolling(station) {
+        stopMetadataPolling();
+        hlsLiveMeta = false;
+        infoSource.textContent = metadataLabel(station);
+        setNowPlaying('Memuatkan metadata...', metadataLabel(station));
+        pollMetadata(station);
+        if (SYOK_API[station.name] || MPA_API[station.name] || SHOUTCAST_DIRECT[station.name]) {
+          metaTimer = setInterval(() => { if (currentStation === station) pollMetadata(station); }, 20000);
+        }
+      }
+
+      function updateInfoPanel(station, statusText = '') {
+        infoName.textContent = station ? station.name : '-';
+        infoType.textContent = station ? (station.type || '-').toUpperCase() : '-';
+        infoUrl.textContent = station ? station.url : '-';
+        if (infoSource.textContent === '-') infoSource.textContent = metadataLabel(station);
+        infoStatus.textContent = statusText || (station ? getStatus(station.name).status : '-');
+        if (station) {
+          const st = getStatus(station.name);
+          if (st.status === 'ok' || st.status === 'bad' || st.status === 'checking') {
+            infoStatus.textContent = `${statusLabel(st.status)}${st.detail ? ' · ' + st.detail : ''}`;
+          }
+        }
+        infoSummary.textContent = station ? `Stesen dipilih · ${station.name}` : 'Pilih stesen untuk lihat info';
+      }
+
       function playStation(station) {
         if (!station) return;
+        stopMetadataPolling();
         if (hls) { hls.destroy(); hls = null; }
         audio.pause();
         currentStation = station;
@@ -630,6 +1148,9 @@
         const activeCard = document.querySelector(`.station-card[data-name="${station.name}"]`);
         if (activeCard) activeCard.classList.add('active');
 
+        startMetadataPolling(station);
+        updateInfoPanel(station, 'Memuatkan...');
+
         loading.style.display = 'block';
         document.querySelectorAll('.notification.error').forEach(el => el.remove());
 
@@ -637,13 +1158,23 @@
           audio.play().then(() => {
             loading.style.display = 'none';
             updatePlayState(true);
+            updateInfoPanel(station, 'Dimainkan');
             showNotification(`Memainkan: ${station.name}`); // Notifikasi stesen dimainkan
           }).catch(err => {
             console.warn(err);
             loading.style.display = 'none';
             showNotification('Ralat main balik. Sila cuba stesen lain.', true);
             updatePlayState(false);
+            updateInfoPanel(station, 'Ralat main balik');
           });
+        };
+
+        const handleHlsTitle = (raw) => {
+          const text = parseExtInfTitle(raw);
+          if (text) {
+            hlsLiveMeta = true;
+            setNowPlaying(text, 'HLS #EXTINF');
+          }
         };
 
         if (station.type === 'm3u8' && Hls.isSupported()) {
@@ -651,11 +1182,28 @@
           hls.loadSource(station.url);
           hls.attachMedia(audio);
           hls.on(Hls.Events.MANIFEST_PARSED, playStream);
+          hls.on(Hls.Events.LEVEL_LOADED, (ev, data) => {
+            const first = data && data.fragments && data.fragments[0];
+            if (first) handleHlsTitle(first.title);
+          });
+          hls.on(Hls.Events.FRAG_LOADED, (ev, data) => {
+            if (data && data.frag) handleHlsTitle(data.frag.title);
+          });
+          hls.on(Hls.Events.FRAG_PARSING_METADATA, (ev, data) => {
+            const text = parseID3Samples(data && data.samples);
+            if (text) {
+              hlsLiveMeta = true;
+              setNowPlaying(text, 'HLS ID3');
+            }
+          });
           hls.on(Hls.Events.ERROR, (ev, data) => {
             console.error('HLS error', data);
             showNotification('Gagal memuat strim HLS.', true);
             loading.style.display = 'none';
+            updateInfoPanel(station, 'Gagal memuat HLS');
           });
+          // Kalau HLS tiada #EXTINF/ID3, keputusan API (SYOK) kekal dipaparkan.
+          setTimeout(() => { if (currentStation === station && !hlsLiveMeta) pollMetadata(station); }, 6000);
         } else {
           audio.src = station.url;
           playStream();
@@ -672,6 +1220,7 @@
           btnText.innerText = 'Main';
           visualizer.classList.remove('active');
         }
+        if (currentStation) updateInfoPanel(currentStation, playing ? 'Dimainkan' : 'Dijeda');
       }
 
       // toggle play
@@ -778,10 +1327,489 @@
         setTimer(mins);
       });
 
+      // ==================== MAINTENANCE MODE ====================
+      function updateMaintenanceSummary() {
+        let ok = 0, bad = 0, checking = 0, unknown = 0;
+        stations.forEach(s => {
+          const st = getStatus(s.name).status;
+          if (st === 'ok') ok++;
+          else if (st === 'bad') bad++;
+          else if (st === 'checking') checking++;
+          else unknown++;
+        });
+        const done = ok + bad;
+        const total = stations.length;
+        maintenanceSummary.textContent = `OK: ${ok} | Rosak: ${bad} | Semak: ${checking} | Belum: ${unknown} (${done}/${total})`;
+        const pct = total ? (done / total) * 100 : 0;
+        maintenanceProgressBar.style.width = `${pct}%`;
+        maintenanceShowBadBtn.innerHTML = maintenanceShowBadOnly
+          ? '<i class="fas fa-list"></i> Tunjuk Semua'
+          : '<i class="fas fa-triangle-exclamation"></i> Tunjuk Rosak Sahaja';
+      }
+
+      function setStationStatus(name, status, detail = '') {
+        stationStatus.set(name, { status, detail });
+        updateMaintenanceSummary();
+        if (currentStation && currentStation.name === name) updateInfoPanel(currentStation);
+        // update card if visible
+        const card = document.querySelector(`.station-card[data-name="${CSS.escape(name)}"]`);
+        if (card) {
+          card.classList.remove('status-ok', 'status-bad', 'status-checking');
+          if (status !== 'unknown') card.classList.add(`status-${status}`);
+          const badge = card.querySelector('.station-status');
+          if (badge) {
+            badge.className = `station-status ${status}`;
+            badge.textContent = statusLabel(status);
+            badge.title = detail || statusLabel(status);
+          }
+        }
+      }
+
+      function cleanupTestAudio(testAudio, testHls) {
+        try {
+          if (testHls) {
+            testHls.destroy();
+          }
+        } catch (e) {}
+        try {
+          if (testAudio) {
+            testAudio.pause();
+            testAudio.removeAttribute('src');
+            testAudio.load();
+          }
+        } catch (e) {}
+      }
+
+      function checkStation(station, runId) {
+        return new Promise((resolve) => {
+          let settled = false;
+          let testHls = null;
+          const testAudio = new Audio();
+          testAudio.muted = true;
+          testAudio.preload = 'auto';
+
+          const finish = (ok, detail) => {
+            if (settled) return;
+            settled = true;
+            maintenanceCleanups.delete(cancel);
+            clearTimeout(timer);
+            testAudio.onloadedmetadata = null;
+            testAudio.oncanplay = null;
+            testAudio.onplaying = null;
+            testAudio.onerror = null;
+            cleanupTestAudio(testAudio, testHls);
+            if (!isMaintenanceRunActive(runId)) {
+              resolve({ ok: false, detail: 'Dibatalkan', cancelled: true });
+              return;
+            }
+            resolve({ ok, detail });
+          };
+
+          const timer = setTimeout(() => finish(false, 'Timeout (tiada respons)'), MAINTENANCE_TIMEOUT_MS);
+          const cancel = () => finish(false, 'Dibatalkan');
+          maintenanceCleanups.add(cancel);
+
+          const onSuccess = () => finish(true, 'Strim boleh dimuat');
+
+          testAudio.addEventListener('loadedmetadata', onSuccess, { once: true });
+          testAudio.addEventListener('canplay', onSuccess, { once: true });
+          testAudio.addEventListener('playing', onSuccess, { once: true });
+          testAudio.addEventListener('error', () => {
+            const mediaErr = testAudio.error ? `Media error code ${testAudio.error.code}` : 'Ralat memuat strim';
+            finish(false, mediaErr);
+          }, { once: true });
+
+          try {
+            if (station.type === 'm3u8' && Hls.isSupported()) {
+              testHls = new Hls({
+                enableWorker: true,
+                lowLatencyMode: false,
+                maxBufferLength: 5,
+                backBufferLength: 0,
+              });
+              testHls.on(Hls.Events.MANIFEST_PARSED, () => onSuccess());
+              testHls.on(Hls.Events.ERROR, (event, data) => {
+                if (data && data.fatal) {
+                  const detail = data.details || data.type || 'HLS fatal error';
+                  finish(false, `HLS: ${detail}`);
+                }
+              });
+              testHls.loadSource(station.url);
+              testHls.attachMedia(testAudio);
+              // Some HLS streams need play() attempt to start; muted makes it safer.
+              const p = testAudio.play();
+              if (p && typeof p.catch === 'function') p.catch(() => { /* ignore autoplay/play rejection; events may still fire */ });
+            } else if (station.type === 'm3u8' && testAudio.canPlayType('application/vnd.apple.mpegurl')) {
+              testAudio.src = station.url;
+              testAudio.load();
+              const p = testAudio.play();
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+            } else {
+              testAudio.src = station.url;
+              testAudio.load();
+              const p = testAudio.play();
+              if (p && typeof p.catch === 'function') p.catch(() => {});
+            }
+          } catch (err) {
+            finish(false, err && err.message ? err.message : 'Ralat tidak diketahui');
+          }
+        });
+      }
+
+      const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+      async function checkStationWithRetry(station, runId) {
+        let last = { ok: false, detail: 'Gagal' };
+        for (let attempt = 0; attempt <= MAINTENANCE_RETRY; attempt++) {
+          if (!isMaintenanceRunActive(runId)) return { ok: false, detail: 'Dibatalkan', cancelled: true };
+          if (attempt > 0) {
+            setStationStatus(station.name, 'checking', `Cuba semula (${attempt}/${MAINTENANCE_RETRY})...`);
+            await sleep(1200);
+          }
+          if (!isMaintenanceRunActive(runId)) return { ok: false, detail: 'Dibatalkan', cancelled: true };
+          last = await checkStation(station, runId);
+          if (last.ok || last.cancelled || !isMaintenanceRunActive(runId)) return last;
+        }
+        return last;
+      }
+
+      async function runMaintenanceCheck(onlyBad = false) {
+        if (maintenanceRunning) return;
+        const runId = ++maintenanceRunId;
+        maintenanceRunning = true;
+        maintenanceStartBtn.disabled = true;
+        maintenanceRetryBadBtn.disabled = true;
+        maintenanceStopBtn.disabled = false;
+        maintenanceBtn.classList.add('active');
+        maintenanceText.textContent = 'Maintenance (Semak...)';
+
+        const queue = stations.filter(s => {
+          if (!onlyBad) return true;
+          return getStatus(s.name).status === 'bad';
+        });
+
+        if (!onlyBad) {
+          stations.forEach(s => stationStatus.set(s.name, { status: 'unknown' }));
+        } else {
+          queue.forEach(s => stationStatus.set(s.name, { status: 'unknown' }));
+        }
+        renderStations(filterBySearch());
+        updateMaintenanceSummary();
+
+        let index = 0;
+        async function worker() {
+          while (isMaintenanceRunActive(runId)) {
+            const i = index++;
+            if (i >= queue.length) return;
+            const station = queue[i];
+            setStationStatus(station.name, 'checking', 'Sedang menyemak...');
+            const result = await checkStationWithRetry(station, runId);
+            if (!isMaintenanceRunActive(runId) || result.cancelled) return;
+            setStationStatus(station.name, result.ok ? 'ok' : 'bad', result.detail);
+          }
+        }
+
+        const workers = Array.from({ length: Math.min(MAINTENANCE_CONCURRENCY, Math.max(queue.length, 1)) }, () => worker());
+        await Promise.all(workers);
+
+        // Abaikan ekor semakan lama jika pengguna sudah berhenti / mula semakan baharu
+        if (!isMaintenanceRunActive(runId)) return;
+
+        maintenanceRunning = false;
+        maintenanceStartBtn.disabled = false;
+        maintenanceRetryBadBtn.disabled = false;
+        maintenanceStopBtn.disabled = true;
+        maintenanceText.textContent = 'Maintenance Mode';
+        const badCount = stations.filter(s => getStatus(s.name).status === 'bad').length;
+        showNotification(badCount > 0 ? `Semakan selesai. ${badCount} stesen bermasalah.` : 'Semakan selesai. Semua stesen OK.');
+        updateMaintenanceSummary();
+      }
+
+      function stopMaintenanceCheck(silent = false) {
+        const wasRunning = maintenanceRunning;
+        maintenanceRunId++; // batalkan semua worker/test Audio/HLS dari run ini
+        Array.from(maintenanceCleanups).forEach(fn => fn());
+        maintenanceRunning = false;
+        maintenanceStartBtn.disabled = false;
+        maintenanceRetryBadBtn.disabled = false;
+        maintenanceStopBtn.disabled = true;
+        maintenanceText.textContent = 'Maintenance Mode';
+        updateMaintenanceSummary();
+        if (wasRunning && !silent) showNotification('Semakan dihentikan.');
+      }
+
+      function resetMaintenance() {
+        if (maintenanceRunning) stopMaintenanceCheck(true);
+        stationStatus.clear();
+        maintenanceShowBadOnly = false;
+        maintenanceProgressBar.style.width = '0%';
+        updateMaintenanceSummary();
+        renderStations(filterBySearch());
+        showNotification('Status maintenance direset.');
+      }
+
+      infoBtn.addEventListener('click', () => {
+        const active = infoPanel.classList.toggle('active');
+        infoBtn.classList.toggle('active', active);
+        updateInfoPanel(currentStation);
+      });
+
+      maintenanceBtn.addEventListener('click', () => {
+        maintenanceMode = !maintenanceMode;
+        maintenancePanel.classList.toggle('active', maintenanceMode);
+        maintenanceBtn.classList.toggle('active', maintenanceMode);
+        if (!maintenanceMode && maintenanceRunning) stopMaintenanceCheck();
+        if (!maintenanceMode) maintenanceShowBadOnly = false;
+        maintenanceText.textContent = maintenanceMode ? (maintenanceRunning ? 'Maintenance (Semak...)' : 'Maintenance Mode') : 'Maintenance Mode';
+        if (maintenanceMode) updateMaintenanceSummary();
+        renderStations(filterBySearch());
+      });
+
+      maintenanceStartBtn.addEventListener('click', () => {
+        if (!maintenanceMode) {
+          maintenanceMode = true;
+          maintenancePanel.classList.add('active');
+          maintenanceBtn.classList.add('active');
+        }
+        runMaintenanceCheck(false);
+      });
+
+      maintenanceRetryBadBtn.addEventListener('click', () => {
+        if (!maintenanceMode) {
+          maintenanceMode = true;
+          maintenancePanel.classList.add('active');
+          maintenanceBtn.classList.add('active');
+        }
+        const badCount = stations.filter(s => getStatus(s.name).status === 'bad').length;
+        if (badCount === 0) {
+          showNotification('Tiada stesen rosak untuk disemak semula.');
+          return;
+        }
+        runMaintenanceCheck(true);
+      });
+
+      maintenanceStopBtn.addEventListener('click', () => stopMaintenanceCheck());
+
+      maintenanceShowBadBtn.addEventListener('click', () => {
+        maintenanceShowBadOnly = !maintenanceShowBadOnly;
+        updateMaintenanceSummary();
+        renderStations(filterBySearch());
+      });
+
+      maintenanceResetBtn.addEventListener('click', resetMaintenance);
+
       // initial render dengan placeholder
       showSkeleton();
       setTimeout(() => renderStations(stations), 700);
       audio.volume = 0.7;
+
+      // PWA: daftar service worker (berfungsi bila dibuka melalui http/https)
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('./sw.js').catch((err) => {
+            console.warn('Service worker tidak didaftarkan:', err);
+          });
+        });
+      }
+
+      // ===== Mini-Lenis: enjin smooth scroll berasaskan JS =====
+      function initMiniLenis() {
+        const root = document.documentElement;
+        const LERP = 0.1;
+        const SNAP_EPSILON = 0.5;
+        const NATIVE_TOLERANCE = 1.5; // toleransi pembundaran piksel oleh browser
+        const reducedMotionQuery = window.matchMedia
+          ? window.matchMedia('(prefers-reduced-motion: reduce)')
+          : null;
+
+        // Hormati tetapan aksesibiliti: jangan aktifkan enjin
+        if (reducedMotionQuery && reducedMotionQuery.matches) return;
+
+        const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+        const getMaxScroll = () => Math.max(0, root.scrollHeight - window.innerHeight);
+
+        let animated = window.scrollY;
+        let target = animated;
+        let lastProgrammaticY = animated;
+        let rafId = null;
+        let lastFrameTime = 0;
+        let isAnimating = false;
+
+        root.style.scrollBehavior = 'auto';
+        root.classList.add('lenis', 'lenis-smooth');
+
+        function applyScroll(y) {
+          lastProgrammaticY = y;
+          window.scrollTo(0, y);
+        }
+
+        function stopAnimation() {
+          if (rafId !== null) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+          }
+          isAnimating = false;
+          lastFrameTime = 0;
+          root.classList.remove('lenis-scrolling');
+        }
+
+        function tick(timestamp) {
+          rafId = null;
+          if (!lastFrameTime) lastFrameTime = timestamp;
+          const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.1);
+          lastFrameTime = timestamp;
+
+          target = clamp(target, 0, getMaxScroll());
+          const diff = target - animated;
+          if (Math.abs(diff) <= SNAP_EPSILON) {
+            animated = target;
+            applyScroll(animated);
+            root.classList.remove('lenis-scrolling');
+            isAnimating = false;
+            lastFrameTime = 0;
+            return;
+          }
+
+          animated += diff * (1 - Math.exp(-LERP * 60 * dt));
+          applyScroll(animated);
+          root.classList.add('lenis-scrolling');
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function startAnimation() {
+          if (rafId !== null) return;
+          isAnimating = true;
+          lastFrameTime = performance.now();
+          root.classList.add('lenis-smooth');
+          rafId = requestAnimationFrame(tick);
+        }
+
+        function isScrollLocked() {
+          return document.body.style.overflow === 'hidden' || root.style.overflow === 'hidden';
+        }
+
+        function hasPreventAttribute(e) {
+          const blocked = '[data-lenis-prevent], [data-lenis-prevent-wheel], [data-lenis-prevent-vertical]';
+          const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
+          for (const node of path) {
+            if (node && node.nodeType === 1 && node.matches && node.matches(blocked)) return true;
+          }
+          const el = e.target && e.target.closest ? e.target.closest(blocked) : null;
+          return Boolean(el);
+        }
+
+        function onWheel(e) {
+          if (e.defaultPrevented || e.ctrlKey || !e.deltaY) return;
+          if (isScrollLocked() || hasPreventAttribute(e)) return;
+
+          const multiplier = e.deltaMode === 1 ? 100 / 6
+            : e.deltaMode === 2 ? window.innerHeight
+            : 1;
+          const delta = e.deltaY * multiplier;
+          const nextTarget = clamp(target + delta, 0, getMaxScroll());
+          if (Math.abs(nextTarget - target) < 0.01) return; // di sempadan: serah kepada scroll native
+
+          e.preventDefault();
+          if (!isAnimating) animated = window.scrollY;
+          target = nextTarget;
+          startAnimation();
+        }
+
+        function onScroll() {
+          const current = window.scrollY;
+
+          // Semasa animasi JS: jangan reset state (elak stutter/terhenti di hujung).
+          // Ambil alih hanya bila ini jelas scroll natif sebenar (scrollbar/keyboard/programmatic luar).
+          if (isAnimating) {
+            if (Math.abs(current - lastProgrammaticY) > 2) {
+              animated = current;
+              target = current;
+              lastProgrammaticY = current;
+              stopAnimation();
+            }
+            return;
+          }
+
+          // Scroll natif: sync state
+          animated = current;
+          target = current;
+          lastProgrammaticY = current;
+        }
+
+        function onResize() {
+          animated = window.scrollY;
+          target = animated;
+          lastProgrammaticY = animated;
+          stopAnimation();
+        }
+
+        function onDocumentClick(e) {
+          if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+          if (!link) return;
+          if (link.hasAttribute('target') && link.getAttribute('target') !== '_self') return;
+
+          const href = link.getAttribute('href');
+          if (!href || !href.startsWith('#')) return;
+
+          let id = '';
+          try { id = decodeURIComponent(href.slice(1)); } catch (_) { id = href.slice(1); }
+          const targetEl = id ? document.getElementById(id) : null;
+          if (id && !targetEl) return;
+
+          e.preventDefault();
+          animated = window.scrollY;
+          target = targetEl
+            ? clamp(targetEl.getBoundingClientRect().top + window.scrollY, 0, getMaxScroll())
+            : 0;
+          startAnimation();
+
+          history.replaceState(null, '', id ? '#' + id : window.location.pathname + window.location.search);
+
+          // Pindah fokus secara aksesibel tanpa menyebabkan lompatan scroll
+          if (targetEl) {
+            if (!targetEl.hasAttribute('tabindex')) {
+              targetEl.setAttribute('tabindex', '-1');
+              targetEl.addEventListener('blur', () => targetEl.removeAttribute('tabindex'), { once: true });
+            }
+            if (typeof targetEl.focus === 'function') targetEl.focus({ preventScroll: true });
+          }
+        }
+
+        function destroy() {
+          stopAnimation();
+          window.removeEventListener('wheel', onWheel);
+          window.removeEventListener('scroll', onScroll);
+          window.removeEventListener('resize', onResize);
+          document.removeEventListener('click', onDocumentClick);
+          root.classList.remove('lenis', 'lenis-smooth');
+          root.style.scrollBehavior = '';
+          if (window.__miniLenis && window.__miniLenis.destroy === destroy) delete window.__miniLenis;
+        }
+
+        window.addEventListener('wheel', onWheel, { passive: false });
+        window.addEventListener('scroll', onScroll, { passive: true });
+        window.addEventListener('resize', onResize);
+        document.addEventListener('click', onDocumentClick);
+
+        window.__miniLenis = {
+          destroy,
+          scrollTo(y, immediate = false) {
+            const next = clamp(y, 0, getMaxScroll());
+            if (immediate) {
+              stopAnimation();
+              animated = next;
+              target = next;
+              applyScroll(next);
+            } else {
+              target = next;
+              startAnimation();
+            }
+          },
+        };
+      }
+
+      initMiniLenis();
     })();
   </script>
 </body>
