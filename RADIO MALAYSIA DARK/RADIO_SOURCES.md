@@ -30,31 +30,124 @@ Bila pengguna kata **"fix semua yang rosak"**, **"semak semula yang rosak"**, **
 4. Ganti URL dalam `index.html` (V2 aktif; **sync V1 & V2 - tiada info** bila berkaitan), kemas kini **Seksyen 2, 3, 5, 8** dalam MD ini (rekod URL lama → baru + tarikh + sumber). Jangan padam rekod tanpa notifikasi; jika tiada pengganti stabil, kekalkan dan tandakan dalam Seksyen 5.2 / laporan.
 5. Semak sintaks (`node --check`) + kiraan stesen, kemudian ringkaskan **satu jadual** sahaja: `Nama | URL lama | URL baru / status | Sumber`. Push ke GitHub hanya bila diminta (repo `zahiruddin0/HTML`, folder `RADIO MALAYSIA DARK`).
 
+### Relay HTTPS untuk strim HTTP (10 stesen, 2026-12-28)
+Bila app dibuka/pasang melalui **HTTPS**, browser menyekat mana-mana strim `http://` (*mixed content* → `Media error code 4`). 10 stesen di bawah **masih hidup** (HTTP 200 audio), jadi jangan tukar/buang strim asalnya — **lalukan melalui HTTPS relay** (Cloudflare Worker percuma, whitelist ketat, tiada token):
+
+| Stesen | Kunci worker | URL asal (HTTP, kekal dalam `index.html`) |
+|---|---|---|
+| Radio KPKT | `kpkt` | `http://listen.kpkt.gov.my:8000/stream` |
+| Nasyid FM | `nasyid` | `http://stereo.nasyidfm.com:8000/stream.nsv` |
+| 3G FM | `3g` | `http://167.114.131.90:5232/;stream.aac` |
+| KCFM Radio | `kcfm` | `http://www.kcfm.org:8000/stream` |
+| Alam Seni FM | `alamseni` | `http://s1.cmesolution.my:6178/stream.mp3` |
+| Radio Iras FM | `iras` | `http://167.114.131.90:5300/stream` |
+| SkyChatzFM | `skychatz` | `http://java.skychatz.org:8080/;stream/1` |
+| Perindu FM | `perindu` | `http://167.114.131.90:5744/stream` |
+| Rentap Station | `rentap` | `http://cloud.tujuh.my:8000/stream` |
+| Rentak Pelangi Muzik FM | `rentakpelangi` | `http://stream.tujuh.my/proxy/rpmfm/stream` |
+
+**Cara pasang (sekali sahaja, percuma):**
+1. Simpan skrip `cloudflare-relay.js` (juga disertakan penuh di bawah) — ia **whitelist 10 URL ini sahaja**, bukan open proxy.
+2. Cloudflare Dashboard → **Workers & Pages → Create → Worker** → namakan mis. `radio-my-relay` → **Deploy** → **Edit code** → tampal skrip → **Deploy**.
+3. Salin URL worker (`https://radio-my-relay.<subdomain>.workers.dev`).
+4. Buka app → **Maintenance Mode → URL Relay HTTPS → tampal → Simpan Relay HTTPS**. URL disimpan dalam `localStorage` peranti itu; app akan guna `https://<worker>/?s=<kunci>` untuk main & semak 10 stesen ini, manakala `infoUrl` / "Salin Senarai Rosak" kekal tunjuk URL asal. Boleh juga tetapkan kekal pada pemboleh ubah `HTTPS_RELAY_BASE` dalam `index.html`.
+5. Tekan **Mula Semak** — kesemua 10 patut jadi `OK`. Uji main balik setiap satu.
+
+<details>
+<summary>Skrip penuh `cloudflare-relay.js` (klik untuk salin)</summary>
+
+```js
+// ============================================================================
+// Cloudflare Worker — HTTPS relay untuk 10 strim radio Malaysia yang HTTP sahaja
+// ============================================================================
+// Kenapa: app dipasang / dibuka melalui HTTPS (GitHub Pages), jadi browser
+//         menyekat strim http:// (mixed content → "Media error code 4").
+//         Strim asal sebenarnya masih hidup (HTTP 200 audio); worker ini
+//         memajukannya melalui HTTPS tanpa token/expiring.
+//
+// Cara deploy (percuma, ~2 minit):
+//   1. Log masuk https://dash.cloudflare.com → Workers & Pages → Create → Worker
+//   2. Namakan contoh: radio-my-relay → Deploy
+//   3. Klik "Edit code" → tampal keseluruhan fail ini → Deploy
+//   4. Salin URL worker: https://radio-my-relay.<subdomain-anda>.workers.dev
+//   5. Dalam app: Maintenance Mode → "URL Relay HTTPS" → tampal → Simpan
+//      (URL disimpan setempat dalam localStorage peranti; tiada edit index.html)
+//
+// Keselamatan: WHITELIST ketat (10 stesen + 1 Langkawi simpanan). Bukan open proxy;
+//              sebarang param "?s=" selain senarai ini ditolak 404.
+// ============================================================================
+
+const STREAMS = {
+  kpkt: 'http://listen.kpkt.gov.my:8000/stream',
+  nasyid: 'http://stereo.nasyidfm.com:8000/stream.nsv',
+  '3g': 'http://167.114.131.90:5232/;stream.aac',
+  kcfm: 'http://www.kcfm.org:8000/stream',
+  alamseni: 'http://s1.cmesolution.my:6178/stream.mp3',
+  iras: 'http://167.114.131.90:5300/stream',
+  skychatz: 'http://java.skychatz.org:8080/;stream/1',
+  perindu: 'http://167.114.131.90:5744/stream',
+  rentap: 'http://cloud.tujuh.my:8000/stream',
+  rentakpelangi: 'http://stream.tujuh.my/proxy/rpmfm/stream',
+  // Langkawi FM: RTM mount 404 sejak 2026-12-28; kekal di sini supaya boleh
+  // diaktifkan semula dalam index.html jika RTM memulihkan strimnya.
+  langkawi: 'http://playerservices.streamtheworld.com/api/livestream-redirect/LANGKAWI_FM.mp3'
+};
+
+const CORS = {
+  'Access-Control-Allow-Origin': '*',
+  'Cache-Control': 'no-store'
+};
+
+export default {
+  async fetch(request) {
+    if (request.method !== 'GET' && request.method !== 'HEAD') {
+      return new Response('Method not allowed', { status: 405, headers: CORS });
+    }
+
+    const url = new URL(request.url);
+    const key = (url.searchParams.get('s') || '').toLowerCase();
+    const upstream = STREAMS[key];
+    if (!upstream) {
+      return new Response('Unknown station', { status: 404, headers: CORS });
+    }
+
+    const headers = new Headers({
+      'User-Agent': 'Mozilla/5.0',
+      'Icy-MetaData': '0'
+    });
+    const range = request.headers.get('Range');
+    if (range) headers.set('Range', range);
+
+    try {
+      const res = await fetch(upstream, { headers });
+      if (!res.ok && res.status !== 206) {
+        return new Response('Upstream HTTP ' + res.status, { status: 502, headers: CORS });
+      }
+      const out = new Headers(CORS);
+      const ct = res.headers.get('Content-Type') || '';
+      out.set('Content-Type', ct.startsWith('audio/') ? ct : 'audio/mpeg');
+      for (const h of ['Accept-Ranges', 'Content-Range', 'icy-name', 'icy-genre', 'icy-br']) {
+        const v = res.headers.get(h);
+        if (v) out.set(h, v);
+      }
+      return new Response(res.body, { status: res.status, headers: out });
+    } catch (err) {
+      return new Response('Upstream unavailable', { status: 502, headers: CORS });
+    }
+  }
+};
+```
+
+</details>
+
+> **Nota:** Jika stesen HTTP baru ditambah kemudian, tambah kunci + URL asalnya dalam `STREAMS` (worker) dan `RELAY_KEY` (`index.html`), **jangan** guna proxy awam pihak ketiga. Langkawi FM turut disediakan kunci `langkawi` dalam worker sebagai simpanan jika RTM pulihkan mountnya.
+
 ### Definisi status
 - **AKTIF** = ada dalam app, URL disahkan stabil (setakat semakan terakhir).
 - **ROSak/TOLAK** = jangan tambah/semak semula tanpa arahan (URL mati/token/CORS/tiada strim jelas).
 - **CALON** = ditemui tapi belum disahkan/tambah (perlu pengesahan).
 
-## 2) Senarai Stesen Aktif Dalam App (101 stesen, dikemas kini 2026-12-26)
-| Nota |
-|---|---|---|---|---|
-| Link radio | BFM — `https://n15.rcs.revma.com/s91qy9p0zs3vv.acc` | Rosak/diganti | 2026-12-25 | Link lama BFM; diganti dengan `https://22253.live.streamtheworld.com/BFMAAC.aac`. |
-| Website/halaman | `https://mana2.my` (stream Bernama Radio: URL tenbytecdn bertoken `md5`+`expires`) | Tidak stabil untuk simpan kekal | 2026-12-25 | Strim wujud tetapi URL bertoken/expiring; jangan simpan sebagai link tetap. |
-| Link radio | Aforadio — `http://192.163.211.103:8000/aforadio.mp3` | Rosak/tidak respons (timeout) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x gagal (timeout). |
-| Link radio | Alwaha Radio — `http://50.7.99.163:7043/;&type=mp3` | Rosak/tidak respons (timeout) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x gagal (timeout). Identiti Malaysia tidak jelas. |
-| Link radio | Amal FM — `http://s10.voscast.com:7874/;stream.mp3` | Rosak/tidak respons (gagal sambung) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x gagal sambung. |
-| Link radio | Amanah FM — `http://72.20.10.40:8000/;stream.nsv` | Rosak/tidak respons (timeout) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x gagal (timeout). |
-| Link radio | Anime MMusic Station — `http://176.31.107.8:8151/;stream.mp3` | Rosak/tidak respons (timeout) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x gagal (timeout). Kemungkinan bukan stesen Malaysia. |
-| Link radio | AntapFM — `http://199.16.186.34:8226/;stream.nsv&type=mp3&volume=100&autostart=true` | Rosak/tidak respons (timeout) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x gagal (timeout). |
-| Link radio | Atukoi FM — `http://s1.voscast.com:8436/;stream.mp3` | Rosak/tidak respons (gagal sambung) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x gagal sambung. |
-| Link radio | Aura FM — `http://cloud.tujuh.my:8053/;stream.mp3` | Rosak/tidak respons (gagal sambung) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x gagal sambung. |
-| Link radio | Baiduri FM — `http://s1.cmesolution.my:6488/?type=.mp3/;stream.mp3` | Rosak/tidak respons (gagal sambung) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x gagal sambung. |
-| Link radio | BDFM38 — `http://stream.radiojar.com/ya99fchb1a5tv?type=.mp3/;stream.mp3` | Rosak (404) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x dapat 404. |
-| Link radio | Best 104.FM — `http://69.197.60.122:8000/;stream.mp3` | Rosak/tidak respons (timeout) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x gagal (timeout). |
-| Link radio | GAOL FM — `http://n01.radiojar.com:80/vcry95chb3quv` | Rosak (404) | 2026-12-25 | Ditemui di `radiomalaysia.net`; ujian cepat 2x dapat 404. |
-| Halaman radio | CITYPlus FM — `https://radiomalaysia.net/cityplus-fm.html` | Tiada URL stream jelas | 2026-12-25 | Halaman ada di `radiomalaysia.net` tetapi URL stream tidak ditemui pada halaman (perlu semakan manual lain jika perlu). |
-| Link radio | Durian FM — `http://s3.voscast.com:7140` | Rosak/tidak berfungsi | 2026-12-25 | Rujukan lama (GitHub m3u / direktori). Semakan sumber lain (Radioguide.fm) tunjuk stream tidak berfungsi; tidak ditambah. |
-
+## 2) Senarai Stesen Aktif Dalam App (100 stesen, dikemas kini 2026-12-28)
 ## Senarai penuh radio dalam index.html (nama + link)
 
 | # | Nama Radio | URL Stream | Jenis |
@@ -128,38 +221,37 @@ Bila pengguna kata **"fix semua yang rosak"**, **"semak semula yang rosak"**, **
 | 67 | Gold FM | `https://stream.rcs.revma.com/fxq2n9tbv4uvv/hls.m3u8` | m3u8 |
 | 68 | UFM 100.3 | `https://22283.live.streamtheworld.com/UFM_1003AAC.aac` | aac |
 | 69 | Kenyalang FM | `https://stream.rcs.revma.com/qyg9zmvbv4uvv/hls.m3u8` | m3u8 |
-| 70 | Langkawi FM | `https://22273.live.streamtheworld.com/LANGKAWI_FMAAC.aac` | aac |
-| 71 | Bayu FM | `https://stream-eu-a.rcs.revma.com/ywpe7mqb54uvv/6_glpo8niyqr7e02/playlist.m3u8` | m3u8 |
-| 72 | RADIOROSAK | `https://radiorosak.radioca.st/stream` | mp3 |
-| 73 | Jazz FM | `https://stream.rcs.revma.com/c718dfvbv4uvv/hls.m3u8` | m3u8 |
-| 74 | Jazz Lounge FM | `https://eu8.fastcast4u.com/proxy/lch?mp=/1` | mp3 |
-| 75 | Opus FM | `https://stream.rcs.revma.com/aqvp4yvbv4uvv/hls.m3u8` | m3u8 |
-| 76 | MyKampus FM | `https://usa10.fastcast4u.com/voicespl` | mp3 |
-| 77 | Sandakan FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/SANDAKAN_FMAAC_SC` | aac |
-| 78 | Keningau FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/KENINGAU_FM.mp3` | mp3 |
-| 79 | Miri FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/MIRI_FM.mp3` | mp3 |
-| 80 | Sibu FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/SIBU_FM.mp3` | mp3 |
-| 81 | Bintulu FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/BINTULU_FM.mp3` | mp3 |
-| 82 | Wai FM Bidayuh | `https://playerservices.streamtheworld.com/api/livestream-redirect/WAI_FM_BK.mp3` | mp3 |
-| 83 | Radio KPKT | `http://listen.kpkt.gov.my:8000/stream` | mp3 |
-| 84 | Nasyid FM | `http://stereo.nasyidfm.com:8000/stream.nsv` | aac |
-| 85 | Amboi FM | `https://amboifm.iradio.work:8000/stream` | aac |
-| 86 | Radio MPSepang | `https://listen.radioking.com/radio/668203/stream/732199` | mp3 |
-| 87 | LIMBANGfm | `https://playerservices.streamtheworld.com/api/livestream-redirect/LIMBANGAAC.m3u8` | m3u8 |
-| 88 | SRI AMANfm | `https://playerservices.streamtheworld.com/api/livestream-redirect/SRIAMAN_FMAAC.m3u8` | m3u8 |
-| 89 | Radio Muzik | `https://playerservices.streamtheworld.com/api/livestream-redirect/MUZIKFMAAC.m3u8` | m3u8 |
-| 90 | Radio Bisnes | `https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOBISNESAAC.m3u8` | m3u8 |
-| 91 | Radio Gema Borneo | `https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_BORNEOAAC.m3u8` | m3u8 |
-| 92 | 3G FM | `http://167.114.131.90:5232/;stream.aac` | aac |
-| 93 | Gemersik FM | `https://gemersikfm.iradio.work:8000/stream` | mp3 |
-| 94 | MACCFM.my | `https://listen.radioking.com/radio/560261/stream/619850` | mp3 |
-| 95 | KCFM Radio | `http://www.kcfm.org:8000/stream` | mp3 |
-| 96 | Alam Seni FM | `http://s1.cmesolution.my:6178/stream.mp3` | aac |
-| 97 | Rentak Pelangi Muzik FM | `http://stream.tujuh.my/proxy/rpmfm/stream` | aac |
-| 98 | Radio Iras FM | `http://167.114.131.90:5300/stream` | aac |
-| 99 | SkyChatzFM | `http://java.skychatz.org:8080/;stream/1` | mp3 |
-| 100 | Perindu FM | `http://167.114.131.90:5744/stream` | aac |
-| 101 | Rentap Station | `http://cloud.tujuh.my:8000/stream` | aac |
+| 70 | Bayu FM | `https://stream-eu-a.rcs.revma.com/ywpe7mqb54uvv/6_glpo8niyqr7e02/playlist.m3u8` | m3u8 |
+| 71 | RADIOROSAK | `https://radiorosak.radioca.st/stream` | mp3 |
+| 72 | Jazz FM | `https://stream.rcs.revma.com/c718dfvbv4uvv/hls.m3u8` | m3u8 |
+| 73 | Jazz Lounge FM | `https://eu8.fastcast4u.com/proxy/lch?mp=/1` | mp3 |
+| 74 | Opus FM | `https://stream.rcs.revma.com/aqvp4yvbv4uvv/hls.m3u8` | m3u8 |
+| 75 | MyKampus FM | `https://usa10.fastcast4u.com/voicespl` | mp3 |
+| 76 | Sandakan FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/SANDAKAN_FMAAC_SC` | aac |
+| 77 | Keningau FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/KENINGAU_FM.mp3` | mp3 |
+| 78 | Miri FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/MIRI_FM.mp3` | mp3 |
+| 79 | Sibu FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/SIBU_FM.mp3` | mp3 |
+| 80 | Bintulu FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/BINTULU_FM.mp3` | mp3 |
+| 81 | Wai FM Bidayuh | `https://playerservices.streamtheworld.com/api/livestream-redirect/WAI_FM_BK.mp3` | mp3 |
+| 82 | Radio KPKT | `http://listen.kpkt.gov.my:8000/stream` | mp3 |
+| 83 | Nasyid FM | `http://stereo.nasyidfm.com:8000/stream.nsv` | aac |
+| 84 | Amboi FM | `https://amboifm.iradio.work:8000/stream` | aac |
+| 85 | Radio MPSepang | `https://listen.radioking.com/radio/668203/stream/732199` | mp3 |
+| 86 | LIMBANGfm | `https://playerservices.streamtheworld.com/api/livestream-redirect/LIMBANGAAC.m3u8` | m3u8 |
+| 87 | SRI AMANfm | `https://playerservices.streamtheworld.com/api/livestream-redirect/SRIAMAN_FMAAC.m3u8` | m3u8 |
+| 88 | Radio Muzik | `https://playerservices.streamtheworld.com/api/livestream-redirect/MUZIKFMAAC.m3u8` | m3u8 |
+| 89 | Radio Bisnes | `https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOBISNESAAC.m3u8` | m3u8 |
+| 90 | Radio Gema Borneo | `https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_BORNEOAAC.m3u8` | m3u8 |
+| 91 | 3G FM | `http://167.114.131.90:5232/;stream.aac` | aac |
+| 92 | Gemersik FM | `https://gemersikfm.iradio.work:8000/stream` | mp3 |
+| 93 | MACCFM.my | `https://listen.radioking.com/radio/560261/stream/619850` | mp3 |
+| 94 | KCFM Radio | `http://www.kcfm.org:8000/stream` | mp3 |
+| 95 | Alam Seni FM | `http://s1.cmesolution.my:6178/stream.mp3` | aac |
+| 96 | Rentak Pelangi Muzik FM | `http://stream.tujuh.my/proxy/rpmfm/stream` | aac |
+| 97 | Radio Iras FM | `http://167.114.131.90:5300/stream` | aac |
+| 98 | SkyChatzFM | `http://java.skychatz.org:8080/;stream/1` | mp3 |
+| 99 | Perindu FM | `http://167.114.131.90:5744/stream` | aac |
+| 100 | Rentap Station | `http://cloud.tujuh.my:8000/stream` | aac |
 
 ## 3) Peta Metadata / Now Playing
 | # | Stesen | Sumber terus (browser, tiada proksi) | Sumber alternatif / perlu proksi |
@@ -233,38 +325,37 @@ Bila pengguna kata **"fix semua yang rosak"**, **"semak semula yang rosak"**, **
 | 67 | Gold FM | HLS #EXTINF / ID3<br>SYOK API: `https://api.syok.my/rx/custom/api/stream/v1/radio/now-playing/dvr_gold` | - |
 | 68 | UFM 100.3 | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
 | 69 | Kenyalang FM | HLS #EXTINF / ID3<br>SYOK API: `https://api.syok.my/rx/custom/api/stream/v1/radio/now-playing/dvr_kenyalang` | - |
-| 70 | Langkawi FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 71 | Bayu FM | HLS #EXTINF / ID3<br>SYOK API: `https://api.syok.my/rx/custom/api/stream/v1/radio/now-playing/dvr_bayu` | - |
-| 72 | RADIOROSAK | Shoutcast (CORS *): `https://radiorosak.radioca.st/stats?sid=1` | - |
-| 73 | Jazz FM | HLS #EXTINF / ID3<br>SYOK API: `https://api.syok.my/rx/custom/api/stream/v1/radio/now-playing/dvr_jazz` | - |
-| 74 | Jazz Lounge FM | - | Shoutcast XML: `https://eu8.fastcast4u.com/proxy/lch/stats?sid=1` (tiada CORS) |
-| 75 | Opus FM | HLS #EXTINF / ID3<br>SYOK API: `https://api.syok.my/rx/custom/api/stream/v1/radio/now-playing/dvr_opus` | - |
-| 76 | MyKampus FM | - | FastCast4u ICY (perlu proksi) |
-| 77 | Sandakan FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 78 | Keningau FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 79 | Miri FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 80 | Sibu FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 81 | Bintulu FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 82 | Wai FM Bidayuh | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 83 | Radio KPKT | - | Shoutcast XML: `http://listen.kpkt.gov.my:8000/stats?sid=1` (tiada CORS) |
-| 84 | Nasyid FM | - | Shoutcast XML: `http://stereo.nasyidfm.com:8000/stats?sid=1` (tiada CORS) |
-| 85 | Amboi FM | - | Shoutcast XML: `https://amboifm.iradio.work:8000/stats?sid=1` (tiada CORS) |
-| 86 | Radio MPSepang | - | RadioKing ID 668203 (ICY) (perlu proksi) |
-| 87 | LIMBANGfm | HLS #EXTINF / ID3 | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 88 | SRI AMANfm | HLS #EXTINF / ID3 | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 89 | Radio Muzik | HLS #EXTINF / ID3 | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 90 | Radio Bisnes | HLS #EXTINF / ID3 | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 91 | Radio Gema Borneo | HLS #EXTINF / ID3 | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
-| 92 | 3G FM | - | Shoutcast XML: `http://167.114.131.90:5232/stats?sid=1` (tiada CORS) |
-| 93 | Gemersik FM | - | Shoutcast XML: `https://gemersikfm.iradio.work:8000/stats?sid=1` (tiada CORS) |
-| 94 | MACCFM.my | - | RadioKing stream (API awam `radioking.io` wujud tapi ID/slug perlu disahkan; tiada endpoint CORS disahkan) |
-| 95 | KCFM Radio | - | Icecast/Shoutcast (ICY `KCFM`); endpoint status/metadata tidak disahkan CORS |
-| 96 | Alam Seni FM | - | Shoutcast/Icecast (ICY `Alam Seni FM`); endpoint status/metadata tidak disahkan CORS |
-| 97 | Rentak Pelangi Muzik FM | - | Shoutcast/Icecast (ICY `Rentak Pelangi Muzik FM`); endpoint status/metadata tidak disahkan CORS |
-| 98 | Radio Iras FM | - | Shoutcast/Icecast (ICY `Iras FM`); endpoint status/metadata tidak disahkan CORS |
-| 99 | SkyChatzFM | - | Icecast (ICY `SkyChatz FM`); endpoint status/metadata tidak disahkan CORS |
-| 100 | Perindu FM | - | Shoutcast/Icecast (ICY `Perindu FM`, radioon salah label "Pine Net"); endpoint status/metadata tidak disahkan CORS |
-| 101 | Rentap Station | - | Shoutcast/Icecast (ICY `Rentap Station`, radioon salah label "Radio ROCFM"); endpoint status/metadata tidak disahkan CORS |
+| 70 | Bayu FM | HLS #EXTINF / ID3<br>SYOK API: `https://api.syok.my/rx/custom/api/stream/v1/radio/now-playing/dvr_bayu` | - |
+| 71 | RADIOROSAK | Shoutcast (CORS *): `https://radiorosak.radioca.st/stats?sid=1` | - |
+| 72 | Jazz FM | HLS #EXTINF / ID3<br>SYOK API: `https://api.syok.my/rx/custom/api/stream/v1/radio/now-playing/dvr_jazz` | - |
+| 73 | Jazz Lounge FM | - | Shoutcast XML: `https://eu8.fastcast4u.com/proxy/lch/stats?sid=1` (tiada CORS) |
+| 74 | Opus FM | HLS #EXTINF / ID3<br>SYOK API: `https://api.syok.my/rx/custom/api/stream/v1/radio/now-playing/dvr_opus` | - |
+| 75 | MyKampus FM | - | FastCast4u ICY (perlu proksi) |
+| 76 | Sandakan FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 77 | Keningau FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 78 | Miri FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 79 | Sibu FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 80 | Bintulu FM | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 81 | Wai FM Bidayuh | - | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 82 | Radio KPKT | - | Shoutcast XML: `http://listen.kpkt.gov.my:8000/stats?sid=1` (tiada CORS) |
+| 83 | Nasyid FM | - | Shoutcast XML: `http://stereo.nasyidfm.com:8000/stats?sid=1` (tiada CORS) |
+| 84 | Amboi FM | - | Shoutcast XML: `https://amboifm.iradio.work:8000/stats?sid=1` (tiada CORS) |
+| 85 | Radio MPSepang | - | RadioKing ID 668203 (ICY) (perlu proksi) |
+| 86 | LIMBANGfm | HLS #EXTINF / ID3 | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 87 | SRI AMANfm | HLS #EXTINF / ID3 | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 88 | Radio Muzik | HLS #EXTINF / ID3 | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 89 | Radio Bisnes | HLS #EXTINF / ID3 | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 90 | Radio Gema Borneo | HLS #EXTINF / ID3 | RTM ACRCloud: `https://api-v2.acrcloud.com/api/bm-bd-projects/4107/channels/{channelId}/realtime_results` (Bearer; perlu proksi) |
+| 91 | 3G FM | - | Shoutcast XML: `http://167.114.131.90:5232/stats?sid=1` (tiada CORS) |
+| 92 | Gemersik FM | - | Shoutcast XML: `https://gemersikfm.iradio.work:8000/stats?sid=1` (tiada CORS) |
+| 93 | MACCFM.my | - | RadioKing stream (API awam `radioking.io` wujud tapi ID/slug perlu disahkan; tiada endpoint CORS disahkan) |
+| 94 | KCFM Radio | - | Icecast/Shoutcast (ICY `KCFM`); endpoint status/metadata tidak disahkan CORS |
+| 95 | Alam Seni FM | - | Shoutcast/Icecast (ICY `Alam Seni FM`); endpoint status/metadata tidak disahkan CORS |
+| 96 | Rentak Pelangi Muzik FM | - | Shoutcast/Icecast (ICY `Rentak Pelangi Muzik FM`); endpoint status/metadata tidak disahkan CORS |
+| 97 | Radio Iras FM | - | Shoutcast/Icecast (ICY `Iras FM`); endpoint status/metadata tidak disahkan CORS |
+| 98 | SkyChatzFM | - | Icecast (ICY `SkyChatz FM`); endpoint status/metadata tidak disahkan CORS |
+| 99 | Perindu FM | - | Shoutcast/Icecast (ICY `Perindu FM`, radioon salah label "Pine Net"); endpoint status/metadata tidak disahkan CORS |
+| 100 | Rentap Station | - | Shoutcast/Icecast (ICY `Rentap Station`, radioon salah label "Radio ROCFM"); endpoint status/metadata tidak disahkan CORS |
 
 ### Nota sumber tambahan yang disemak untuk metadata
 - https://audio1.syok.my/era (kod stesen rasmi Astro/SYOK & DVR, pautan `playouthistory`)
@@ -382,6 +473,7 @@ Laman-laman ini pernah disemak/digunakan sebagai rujukan semasa projek (campur h
 ### 5.1 Pautan/endpoint bermasalah (untuk stesen yang masih ada dalam app)
 | Stesen (dalam app) | URL/endpoint bermasalah | Sebab | Tindakan |
 |---|---|---|---|
+| Langkawi FM | `https://22273.live.streamtheworld.com/LANGKAWI_FMAAC.aac` (dan `playerservices.streamtheworld.com/api/livestream-redirect/LANGKAWI_FM.mp3` / semua mount `LANGKAWI*`) | 404 Not Found / 403 Invalid Mount pada semua host Streamtheworld (disahkan 2026-12-28); Radio Browser `lastcheckok:0`, last OK 2026-12-26; RTMKlik `32995` guna Bitmovin bertoken. | **Dikeluarkan daripada app pada 2026-12-28 (100 stesen).** Kunci `langkawi` kekal dalam `cloudflare-relay.js` jika RTM pulihkan strim; jangan semak semula tanpa arahan. |
 | BFM 89.9 | `https://n15.rcs.revma.com/s91qy9p0zs3vv.acc` | Gagal/Connection Refused (2026-03-01, penalaan CSP). | **JANGAN guna.** Guna URL aktif: `https://22253.live.streamtheworld.com/BFMAAC.aac`. |
 | Bernama Radio (percubaan dulu) | `https://proxima.shoutca.st:8054/autodj` (mana2.my) | 401 Unauthorized. | Guna endpoint radioonline.my yang aktif (sudah dalam app). |
 | Bernama Radio (percubaan dulu) | `https://ais7.yesstreaming.net:8040/radio.mp3` (mana2.my / yesstreaming) | Stream sah tapi user minta jangan guna platform/URL ni. | **JANGAN guna.** |
@@ -418,7 +510,7 @@ Laman-laman ini pernah disemak/digunakan sebagai rujukan semasa projek (campur h
 - HLS (.m3u8) main melalui hls.js; MP3/AAC terus pada `<audio>`.
 - V2 ada Maintenance Mode (semak strim) dan panel Info/metadata.
 - Metadata: 33 stesen boleh terus (HLS #EXTINF + SYOK/Audio+/RADIOROSAK CORS). 60 (asal) perlu proksi; stesen 94-101 tiada endpoint CORS disahkan.
-- Mixed content: jika app dibuka via HTTPS, strim HTTP mungkin disekat browser (contoh Bapakku FM http). Kekalkan HTTP hanya bila tiada HTTPS stabil.
+- Mixed content: jika app dibuka via HTTPS, strim HTTP disekat browser (`Media error code 4`). 10 stesen HTTP yang masih hidup dilalukan melalui Cloudflare Worker (`cloudflare-relay.js`, `getRelayBase()`/`streamUrl()` + input "URL Relay HTTPS" dalam Maintenance Mode); URL asal kekal ditunjuk dalam panel Info & senarai rosak.
 - PWA: `sw.js` **network-only** (tiada cache/app shell/offline) kerana radio memerlukan internet; kriteria install: HTTPS/localhost + manifest sah + ikon PNG 192/512 tempatan + SW berdaftar.
 - Maintenance Mode ada butang **"Salin Senarai Rosak"**: menyalin semua stesen `ROSAK` (nama | URL lama | sebab) + arahan baiki pukal dalam satu blok untuk terus dipaste pada ejen/AI.
 
@@ -430,3 +522,5 @@ Laman-laman ini pernah disemak/digunakan sebagai rujukan semasa projek (campur h
 
 - 2026-12-28 (kemas): Fail PWA dikurangkan ke 5 fail minimum; ikon 512 digabung `any maskable`; rujukan `metadata-proxy-example.js` dibuang.
 - 2026-12-28 (pukal): Tambah butang "Salin Senarai Rosak" dalam Maintenance Mode + arahan kemas kini pukal (1 arahan untuk semua stesen rosak) dalam Seksyen 1.
+
+- 2026-12-28 (pukal 10 stesen rosak): Diagnostik — 10 stesen HTTP masih hidup (HTTP 200 audio) tetapi disekat mixed content pada PWA HTTPS; diselesaikan dengan `cloudflare-relay.js` (Cloudflare Worker whitelist) + `streamUrl()` + input "URL Relay HTTPS" dalam Maintenance Mode (kedua-dua V2). Langkawi FM betul-betul 404/dihentikan RTM → dikeluarkan daripada senarai (101 → 100 stesen) & direkod dalam Seksyen 5.1. V1: entri Langkawi FM dibuang.

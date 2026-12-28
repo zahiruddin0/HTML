@@ -258,6 +258,26 @@
       transform: none;
       box-shadow: none;
     }
+    .maintenance-relay {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .relay-input {
+      flex: 1 1 240px;
+      min-width: 0;
+      padding: 7px 10px;
+      background: #0a0a0a;
+      color: #fff;
+      border: 1px solid #333;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-family: inherit;
+    }
+    .relay-input:focus { outline: none; border-color: #666; }
+    .relay-status { color: #aaa; font-size: 0.78rem; }
     .maintenance-progress {
       width: 100%;
       height: 8px;
@@ -581,6 +601,11 @@
         <button class="control-btn small" id="maintenanceResetBtn"><i class="fas fa-rotate-left"></i> Reset</button>
         <button class="control-btn small" id="maintenanceCopyBadBtn" disabled><i class="fas fa-copy"></i> Salin Senarai Rosak</button>
       </div>
+      <div class="maintenance-relay">
+        <input type="url" id="relayUrlInput" class="relay-input" placeholder="https://<nama>.<subdomain>.workers.dev" autocomplete="off" spellcheck="false" />
+        <button class="control-btn small" id="relaySaveBtn"><i class="fas fa-shield-halved"></i> Simpan Relay HTTPS</button>
+        <span class="relay-status" id="relayStatus"></span>
+      </div>
       <div class="maintenance-progress">
         <div class="maintenance-progress-bar" id="maintenanceProgressBar"></div>
       </div>
@@ -666,7 +691,6 @@
         { name: 'Gold FM', url: 'https://stream.rcs.revma.com/fxq2n9tbv4uvv/hls.m3u8', type: 'm3u8' },
         { name: 'UFM 100.3', url: 'https://22283.live.streamtheworld.com/UFM_1003AAC.aac', type: 'aac' },
         { name: 'Kenyalang FM', url: 'https://stream.rcs.revma.com/qyg9zmvbv4uvv/hls.m3u8', type: 'm3u8' },
-        { name: 'Langkawi FM', url: 'https://22273.live.streamtheworld.com/LANGKAWI_FMAAC.aac', type: 'aac' },
         { name: 'Bayu FM', url: 'https://stream-eu-a.rcs.revma.com/ywpe7mqb54uvv/6_glpo8niyqr7e02/playlist.m3u8', type: 'm3u8' },
         { name: 'RADIOROSAK', url: 'https://radiorosak.radioca.st/stream', type: 'mp3' },
         { name: 'Jazz FM', url: 'https://stream.rcs.revma.com/c718dfvbv4uvv/hls.m3u8', type: 'm3u8' },
@@ -699,6 +723,41 @@
         { name: 'Perindu FM', url: 'http://167.114.131.90:5744/stream', type: 'aac' },
         { name: 'Rentap Station', url: 'http://cloud.tujuh.my:8000/stream', type: 'aac' }
       ];
+      // ==================== RELAY HTTPS (untuk 9 strim HTTP sahaja) ====================
+      // App dilayan HTTPS → browser sekat strim http:// (mixed content / Media error code 4).
+      // Deploy cloudflare-relay.js ke Cloudflare Worker, kemudian simpan URL worker
+      // di Maintenance Mode → "URL Relay HTTPS" (disimpan dalam localStorage peranti).
+      // Boleh juga tetapkan terus di sini: const HTTPS_RELAY_BASE = 'https://...workers.dev';
+      const HTTPS_RELAY_BASE = '';
+      const RELAY_KEY = {
+        'Radio KPKT': 'kpkt',
+        'Nasyid FM': 'nasyid',
+        '3G FM': '3g',
+        'KCFM Radio': 'kcfm',
+        'Alam Seni FM': 'alamseni',
+        'Radio Iras FM': 'iras',
+        'SkyChatzFM': 'skychatz',
+        'Perindu FM': 'perindu',
+        'Rentap Station': 'rentap',
+        'Rentak Pelangi Muzik FM': 'rentakpelangi'
+      };
+      function getRelayBase() {
+        try {
+          const saved = (localStorage.getItem('radioHttpsRelay') || '').trim().replace(/\/+$/, '');
+          if (saved) return saved;
+        } catch (e) {}
+        return (HTTPS_RELAY_BASE || '').trim().replace(/\/+$/, '');
+      }
+      function streamUrl(station) {
+        if (!station) return '';
+        const key = RELAY_KEY[station.name];
+        const base = getRelayBase();
+        if (key && base && /^http:\/\//i.test(station.url)) {
+          return `${base}/?s=${encodeURIComponent(key)}`;
+        }
+        return station.url;
+      }
+
 
       // --- DOM elements ---
       const audio = document.getElementById('audioPlayer');
@@ -745,6 +804,9 @@
       const maintenanceShowBadBtn = document.getElementById('maintenanceShowBadBtn');
       const maintenanceResetBtn = document.getElementById('maintenanceResetBtn');
       const maintenanceCopyBadBtn = document.getElementById('maintenanceCopyBadBtn');
+      const relayUrlInput = document.getElementById('relayUrlInput');
+      const relaySaveBtn = document.getElementById('relaySaveBtn');
+      const relayStatus = document.getElementById('relayStatus');
       const maintenanceProgressBar = document.getElementById('maintenanceProgressBar');
 
       // state
@@ -956,7 +1018,7 @@
         'Perak FM', 'KL FM', 'Selangor FM', 'Negeri FM', 'Melaka FM', 'Sabah FM',
         'Sabah VFM', 'Sarawak FM', 'Wai FM iban', 'Mutiara FM', 'Perlis FM',
         'Labuan FM', 'Oli 96.8', 'Tawau FM', 'Red FM (Kuching)', '883 FM',
-        'UFM 100.3', 'Langkawi FM', 'Sandakan FM', 'Keningau FM', 'Miri FM',
+        'UFM 100.3', 'Sandakan FM', 'Keningau FM', 'Miri FM',
         'Sibu FM', 'Bintulu FM', 'Wai FM Bidayuh', 'LIMBANGfm', 'SRI AMANfm',
         'Radio Muzik', 'Radio Bisnes', 'Radio Gema Borneo'
       ];
@@ -1183,7 +1245,7 @@
 
         if (station.type === 'm3u8' && Hls.isSupported()) {
           hls = new Hls();
-          hls.loadSource(station.url);
+          hls.loadSource(streamUrl(station));
           hls.attachMedia(audio);
           hls.on(Hls.Events.MANIFEST_PARSED, playStream);
           hls.on(Hls.Events.LEVEL_LOADED, (ev, data) => {
@@ -1209,7 +1271,7 @@
           // Kalau HLS tiada #EXTINF/ID3, keputusan API (SYOK) kekal dipaparkan.
           setTimeout(() => { if (currentStation === station && !hlsLiveMeta) pollMetadata(station); }, 6000);
         } else {
-          audio.src = station.url;
+          audio.src = streamUrl(station);
           playStream();
         }
       }
@@ -1445,12 +1507,12 @@
               const p = testAudio.play();
               if (p && typeof p.catch === 'function') p.catch(() => { /* ignore autoplay/play rejection; events may still fire */ });
             } else if (station.type === 'm3u8' && testAudio.canPlayType('application/vnd.apple.mpegurl')) {
-              testAudio.src = station.url;
+              testAudio.src = streamUrl(station);
               testAudio.load();
               const p = testAudio.play();
               if (p && typeof p.catch === 'function') p.catch(() => {});
             } else {
-              testAudio.src = station.url;
+              testAudio.src = streamUrl(station);
               testAudio.load();
               const p = testAudio.play();
               if (p && typeof p.catch === 'function') p.catch(() => {});
@@ -1635,6 +1697,29 @@
         } else fallbackCopy();
       }
       maintenanceCopyBadBtn.addEventListener('click', copyBrokenList);
+
+      // Setup relay HTTPS (URL disimpan setempat, tak perlu edit index.html)
+      function updateRelayStatus() {
+        const base = getRelayBase();
+        relayUrlInput.value = base;
+        relayStatus.textContent = base
+          ? `Relay aktif: ${base} (${Object.keys(RELAY_KEY).length} stesen HTTP)`
+          : 'Relay belum diset — 10 stesen HTTP disekat di HTTPS; rujuk RADIO_SOURCES.md Seksyen 1.';
+      }
+      relaySaveBtn.addEventListener('click', () => {
+        const v = (relayUrlInput.value || '').trim().replace(/\/+$/, '');
+        if (v && !/^https:\/\//i.test(v)) {
+          showNotification('URL relay mesti bermula dengan https://', true);
+          return;
+        }
+        try {
+          if (v) localStorage.setItem('radioHttpsRelay', v);
+          else localStorage.removeItem('radioHttpsRelay');
+        } catch (e) {}
+        updateRelayStatus();
+        showNotification(v ? 'Relay HTTPS disimpan. Semak semula stesen berkenaan.' : 'Relay HTTPS dibuang.');
+      });
+      updateRelayStatus();
 
       // initial render dengan placeholder
       showSkeleton();
