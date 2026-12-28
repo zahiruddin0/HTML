@@ -7,12 +7,13 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Radio Malaysia">
-  <title>Radio Malaysia · strim langsung</title>
-  <!-- PWA -->
-  <link rel="manifest" href="manifest.webmanifest">
-  <!-- Favicon -->
-  <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/zahiruddin0/HTML-2/refs/heads/main/PROFILE%20ZAHIRUDDIN/ZAHIRUDDIN.jpg">
-  <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/zahiruddin0/HTML-2/refs/heads/main/PROFILE%20ZAHIRUDDIN/ZAHIRUDDIN.jpg">
+  <meta name="mobile-web-app-capable" content="yes">
+  <title>Radio Malaysia Â· strim langsung</title>
+  <!-- PWA (online sahaja; boleh pasang bila dilayan melalui HTTPS / localhost) -->
+  <link rel="manifest" type="application/manifest+json" href="manifest.json">
+  <!-- Ikon PWA tempatan (PNG 192 & 512, tepat untuk kriteria install) -->
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192.png">
   <!-- HLS.js for m3u8 streams -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
   <!-- Fonts & Icons -->
@@ -536,6 +537,7 @@
         <button class="control-btn" id="favoritesBtn"><i class="fas fa-heart"></i><span id="favoritesText">Kegemaran</span></button>
         <button class="control-btn" id="infoBtn"><i class="fas fa-circle-info"></i><span id="infoText">Info</span></button>
         <button class="control-btn" id="maintenanceBtn"><i class="fas fa-screwdriver-wrench"></i><span id="maintenanceText">Maintenance Mode</span></button>
+        <button class="control-btn" id="installBtn" style="display:none"><i class="fas fa-download"></i><span>Pasang App</span></button>
       </div>
     </div>
 
@@ -563,7 +565,7 @@
         <div class="info-row"><span class="info-label">URL</span><span class="info-value info-url" id="infoUrl">-</span></div>
         <div class="info-row"><span class="info-label">Status</span><span class="info-value" id="infoStatus">-</span></div>
       </div>
-      <div class="maintenance-note" id="infoNote">Sumber terus (tanpa proksi): HLS #EXTINF / ID3, API SYOK (api.syok.my), API Audio+ (player/current), Shoutcast RADIOROSAK. Stesen lain (RTM/ACRCloud, Shoutcast biasa, ICY MP3/AAC) memerlukan proksi metadata — rujuk RADIO_SOURCES.md &amp; metadata-proxy-example.js.</div>
+      <div class="maintenance-note" id="infoNote">Sumber terus (tanpa proksi): HLS #EXTINF / ID3, API SYOK (api.syok.my), API Audio+ (player/current), Shoutcast RADIOROSAK. Stesen lain (RTM/ACRCloud, Shoutcast biasa, ICY MP3/AAC) memerlukan proksi metadata — rujuk RADIO_SOURCES.md untuk senarai sumber metadata.</div>
     </div>
 
     <div class="maintenance-panel" id="maintenancePanel">
@@ -581,7 +583,7 @@
       <div class="maintenance-progress">
         <div class="maintenance-progress-bar" id="maintenanceProgressBar"></div>
       </div>
-      <div class="maintenance-note" id="maintenanceNote">Semakan cuba memuat setiap strim secara senyap (timeout 15 saat, 2 serentak, 1 percubaan semula). Ia tidak mengganggu stesen yang sedang dimainkan. Jika internet perlahan, guna “Semak Semula Rosak”.</div>
+      <div class="maintenance-note" id="maintenanceNote">Semakan cuba memuat setiap strim secara senyap (timeout 15 saat, 2 serentak, 1 percubaan semula). Ia tidak mengganggu stesen yang sedang dimainkan. Jika internet perlahan, guna "Semak Semula Rosak".</div>
     </div>
 
     <div class="stations-grid" id="stationsGrid"></div>
@@ -917,7 +919,7 @@
           if (artist && title) return `${artist.txt} - ${title.txt}`;
           if (title) return title.txt;
           if (streamTitle) return streamTitle.txt;
-          return frames.length ? frames.map(f => f.txt).join(' · ').slice(0, 160) : '';
+          return frames.length ? frames.map(f => f.txt).join(' Â· ').slice(0, 160) : '';
         } catch (e) {
           return '';
         }
@@ -997,7 +999,7 @@
         if (RTM_NAMES.includes(n)) labels.push('ACRCloud RTM (proksi)');
         if (PROXY_SHOUTCAST[n]) labels.push('Shoutcast (proksi)');
         if (PROXY_OTHER[n]) labels.push(PROXY_OTHER[n] + ' (proksi)');
-        return labels.length ? labels.join(' · ') : 'Tiada sumber diketahui';
+        return labels.length ? labels.join(' Â· ') : 'Tiada sumber diketahui';
       }
 
       let metaTimer = null;
@@ -1130,10 +1132,10 @@
         if (station) {
           const st = getStatus(station.name);
           if (st.status === 'ok' || st.status === 'bad' || st.status === 'checking') {
-            infoStatus.textContent = `${statusLabel(st.status)}${st.detail ? ' · ' + st.detail : ''}`;
+            infoStatus.textContent = `${statusLabel(st.status)}${st.detail ? ' Â· ' + st.detail : ''}`;
           }
         }
-        infoSummary.textContent = station ? `Stesen dipilih · ${station.name}` : 'Pilih stesen untuk lihat info';
+        infoSummary.textContent = station ? `Stesen dipilih Â· ${station.name}` : 'Pilih stesen untuk lihat info';
       }
 
       function playStation(station) {
@@ -1603,14 +1605,38 @@
       setTimeout(() => renderStations(stations), 700);
       audio.volume = 0.7;
 
-      // PWA: daftar service worker (berfungsi bila dibuka melalui http/https)
-      if ('serviceWorker' in navigator) {
+      // PWA: online sahaja (tiada cache/offline shell). SW diperlukan untuk install.
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch((err) => {
             console.warn('Service worker tidak didaftarkan:', err);
           });
         });
       }
+
+      // Butang pasang PWA (muncul hanya bila browser benarkan install)
+      let deferredInstallPrompt = null;
+      const installBtn = document.getElementById('installBtn');
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        if (installBtn) installBtn.style.display = '';
+      });
+      if (installBtn) {
+        installBtn.addEventListener('click', async () => {
+          if (!deferredInstallPrompt) return;
+          deferredInstallPrompt.prompt();
+          const choice = await deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') showNotification('App sedang dipasang');
+          deferredInstallPrompt = null;
+          installBtn.style.display = 'none';
+        });
+      }
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installBtn) installBtn.style.display = 'none';
+        showNotification('Radio Malaysia berjaya dipasang');
+      });
 
       // ===== Mini-Lenis: enjin smooth scroll berasaskan JS =====
       function initMiniLenis() {
