@@ -579,6 +579,7 @@
         <button class="control-btn small" id="maintenanceStopBtn" disabled><i class="fas fa-stop"></i> Henti</button>
         <button class="control-btn small" id="maintenanceShowBadBtn"><i class="fas fa-triangle-exclamation"></i> Tunjuk Rosak Sahaja</button>
         <button class="control-btn small" id="maintenanceResetBtn"><i class="fas fa-rotate-left"></i> Reset</button>
+        <button class="control-btn small" id="maintenanceCopyBadBtn" disabled><i class="fas fa-copy"></i> Salin Senarai Rosak</button>
       </div>
       <div class="maintenance-progress">
         <div class="maintenance-progress-bar" id="maintenanceProgressBar"></div>
@@ -743,6 +744,7 @@
       const maintenanceStopBtn = document.getElementById('maintenanceStopBtn');
       const maintenanceShowBadBtn = document.getElementById('maintenanceShowBadBtn');
       const maintenanceResetBtn = document.getElementById('maintenanceResetBtn');
+      const maintenanceCopyBadBtn = document.getElementById('maintenanceCopyBadBtn');
       const maintenanceProgressBar = document.getElementById('maintenanceProgressBar');
 
       // state
@@ -1344,6 +1346,7 @@
         maintenanceSummary.textContent = `OK: ${ok} | Rosak: ${bad} | Semak: ${checking} | Belum: ${unknown} (${done}/${total})`;
         const pct = total ? (done / total) * 100 : 0;
         maintenanceProgressBar.style.width = `${pct}%`;
+        if (maintenanceCopyBadBtn) maintenanceCopyBadBtn.disabled = (bad === 0);
         maintenanceShowBadBtn.innerHTML = maintenanceShowBadOnly
           ? '<i class="fas fa-list"></i> Tunjuk Semua'
           : '<i class="fas fa-triangle-exclamation"></i> Tunjuk Rosak Sahaja';
@@ -1599,6 +1602,39 @@
       });
 
       maintenanceResetBtn.addEventListener('click', resetMaintenance);
+
+      // Salin semua stesen ROSAK dalam satu blok untuk dibaiki secara pukal
+      function copyBrokenList() {
+        const broken = stations
+          .filter(s => getStatus(s.name).status === 'bad')
+          .map((s, i) => {
+            const st = getStatus(s.name);
+            const detail = (st.detail || '').replace(/[\r\n|]+/g, ' ').trim();
+            return `${i + 1}. ${s.name} | ${s.url} | ${detail || 'gagal dimuatkan'}`;
+          });
+        if (!broken.length) { showNotification('Tiada stesen rosak untuk disalin.'); return; }
+        const date = new Date().toISOString().slice(0, 10);
+        const text = `Senarai stesen radio Malaysia ROSAK (${date}, ${broken.length} stesen). Sila baiki SEMUA sekali gus mengikut RADIO_SOURCES.md Seksyen 1 (Perintah pukal) & Seksyen 4: cari pengganti stabil MY sahaja (bukan token), sahkan strim, ganti dalam index.html, sync V1/V2, kemas kini MD.\n${broken.join('\n')}`;
+        const fallbackCopy = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (e) {}
+          ta.remove();
+          showNotification(ok ? `Disalin: ${broken.length} stesen rosak` : 'Gagal menyalin ke papan keratan', !ok);
+        };
+        if (navigator.clipboard && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(
+            () => showNotification(`Disalin: ${broken.length} stesen rosak`),
+            fallbackCopy
+          );
+        } else fallbackCopy();
+      }
+      maintenanceCopyBadBtn.addEventListener('click', copyBrokenList);
 
       // initial render dengan placeholder
       showSkeleton();

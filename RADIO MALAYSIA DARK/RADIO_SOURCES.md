@@ -22,6 +22,14 @@ Dokumen ini ialah **rujukan utama** untuk app `index.html` (V2 · ada info) dan 
 5. Jalankan semakan sintaks: `node --check` pada skrip (atau semakan setara) dan rekod.
 6. Jika stesen rosak: cari pengganti dari laman yang sama/kumpulan yang sama (rujuk Seksyen 4), uji, ganti URL; jika tiada pengganti stabil, tandakan dalam Seksyen 5 (jangan padam rekod).
 
+### Perintah pukal bila banyak stesen rosak (TANPA senaraikan satu-satu)
+Bila pengguna kata **"fix semua yang rosak"**, **"semak semula yang rosak"**, **"baiki stesen rosak"**, atau **paste senarai daripada butang "Salin Senarai Rosak"** dalam Maintenance Mode:
+1. **Jangan tanya satu-satu dan jangan minta senarai nama.** Ambil semua stesen rosak sekali gus: sama ada terus guna senarai yang dipaste, atau jalankan semakan senyap ke atas **semua stesen** dalam `index.html` (HTTP/ICY/HLS, timeout 15 saat, concurrency 2, retry 1 — sama seperti Maintenance Mode).
+2. Untuk **setiap** stesen rosak: cari pengganti bermula dari **Seksyen 4A** (sumber rasmi: SYOK/Astro, RTM, Audio+, Media Prima, laman rasmi stesen), kemudian **4B** (direktori) jika tiada. Elak terus sumber/URL dalam **Seksyen 5**.
+3. Sahkan setiap pengganti: **Malaysia sahaja**, URL stabil (tiada `?md5=` / `expires=` / token sementara), HTTP 200 + kandungan audio/HLS/ICY sepadan dengan identiti stesen; nota jika HTTP sahaja (mixed content).
+4. Ganti URL dalam `index.html` (V2 aktif; **sync V1 & V2 - tiada info** bila berkaitan), kemas kini **Seksyen 2, 3, 5, 8** dalam MD ini (rekod URL lama → baru + tarikh + sumber). Jangan padam rekod tanpa notifikasi; jika tiada pengganti stabil, kekalkan dan tandakan dalam Seksyen 5.2 / laporan.
+5. Semak sintaks (`node --check`) + kiraan stesen, kemudian ringkaskan **satu jadual** sahaja: `Nama | URL lama | URL baru / status | Sumber`. Push ke GitHub hanya bila diminta (repo `zahiruddin0/HTML`, folder `RADIO MALAYSIA DARK`).
+
 ### Definisi status
 - **AKTIF** = ada dalam app, URL disahkan stabil (setakat semakan terakhir).
 - **ROSak/TOLAK** = jangan tambah/semak semula tanpa arahan (URL mati/token/CORS/tiada strim jelas).
@@ -412,6 +420,7 @@ Laman-laman ini pernah disemak/digunakan sebagai rujukan semasa projek (campur h
 - Metadata: 33 stesen boleh terus (HLS #EXTINF + SYOK/Audio+/RADIOROSAK CORS). 60 (asal) perlu proksi; stesen 94-101 tiada endpoint CORS disahkan.
 - Mixed content: jika app dibuka via HTTPS, strim HTTP mungkin disekat browser (contoh Bapakku FM http). Kekalkan HTTP hanya bila tiada HTTPS stabil.
 - PWA: `sw.js` **network-only** (tiada cache/app shell/offline) kerana radio memerlukan internet; kriteria install: HTTPS/localhost + manifest sah + ikon PNG 192/512 tempatan + SW berdaftar.
+- Maintenance Mode ada butang **"Salin Senarai Rosak"**: menyalin semua stesen `ROSAK` (nama | URL lama | sebab) + arahan baiki pukal dalam satu blok untuk terus dipaste pada ejen/AI.
 
 ## 8) Log kemas kini
 - 2026-12-25: V2 metadata dipeta (93 stesen), pembaikan Maintenance Mode (token runId), tambah smooth scroll mini-Lenis.
@@ -420,3 +429,4 @@ Laman-laman ini pernah disemak/digunakan sebagai rujukan semasa projek (campur h
 - 2026-12-28: PWA dibaiki supaya boleh dipasang (ikon PNG tempatan 192/512/maskable, manifest disemak, `sw.js` online-only tanpa cache/offline shell, butang `Pasang App`, salinan PWA ke `V2 - tiada info`, tajuk MD dibetulkan).
 
 - 2026-12-28 (kemas): Fail PWA dikurangkan ke 5 fail minimum; ikon 512 digabung `any maskable`; rujukan `metadata-proxy-example.js` dibuang.
+- 2026-12-28 (pukal): Tambah butang "Salin Senarai Rosak" dalam Maintenance Mode + arahan kemas kini pukal (1 arahan untuk semua stesen rosak) dalam Seksyen 1.
