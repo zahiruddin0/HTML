@@ -1,8 +1,13 @@
-const CACHE_NAME = 'kalendar-2027-apple-v1';
+const CACHE_NAME = 'kalendar-2027-apple-v2';
 const PRECACHE = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
+  './icon-maskable-192.png',
+  './icon-maskable-512.png',
+  './apple-touch-icon.png'
 ];
 
 self.addEventListener('install', (event) => {
