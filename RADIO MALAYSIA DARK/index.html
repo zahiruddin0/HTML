@@ -29,7 +29,6 @@
 
     html {
       scrollbar-gutter: stable;
-      scroll-behavior: smooth;
     }
 
     /* Mini-Lenis aktif: elak konflik dengan scroll-behavior: smooth natif/CSS */
@@ -558,7 +557,6 @@
         <button class="control-btn" id="favoritesBtn"><i class="fas fa-heart"></i><span id="favoritesText">Kegemaran</span></button>
         <button class="control-btn" id="infoBtn"><i class="fas fa-circle-info"></i><span id="infoText">Info</span></button>
         <button class="control-btn" id="maintenanceBtn"><i class="fas fa-screwdriver-wrench"></i><span id="maintenanceText">Maintenance Mode</span></button>
-        <button class="control-btn" id="smoothBtn" aria-pressed="true" title="Hidup/mati smooth scroll"><i class="fas fa-wand-magic-sparkles"></i><span id="smoothText">Smooth: ON</span></button>
         <button class="control-btn" id="installBtn" style="display:none"><i class="fas fa-download"></i><span>Pasang App</span></button>
       </div>
     </div>
@@ -1764,15 +1762,14 @@
       // ===== Mini-Lenis: enjin smooth scroll berasaskan JS =====
       function initMiniLenis() {
         const root = document.documentElement;
-        const LERP = 0.085;
+        const LERP = 0.1;
         const SNAP_EPSILON = 0.5;
-        const NATIVE_TOLERANCE = 1.5; // toleransi pembundaran piksel oleh browser
         const reducedMotionQuery = window.matchMedia
           ? window.matchMedia('(prefers-reduced-motion: reduce)')
           : null;
 
-        // Hormati tetapan aksesibiliti melainkan pengguna paksa ON/ OFF melalui butang Smooth
-        if (shouldUseSmooth() === false) return;
+        // Hormati tetapan aksesibiliti: jangan aktifkan enjin
+        if (reducedMotionQuery && reducedMotionQuery.matches) return;
 
         const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
         const getMaxScroll = () => Math.max(0, root.scrollHeight - window.innerHeight);
@@ -1856,7 +1853,7 @@
             : 1;
           const delta = e.deltaY * multiplier;
           const nextTarget = clamp(target + delta, 0, getMaxScroll());
-          if (Math.abs(nextTarget - target) < 0.01) return; // di sempadan: serah kepada scroll native
+          if (nextTarget === target) return; // di sempadan: serah kepada scroll native
 
           e.preventDefault();
           if (!isAnimating) animated = window.scrollY;
@@ -1890,29 +1887,6 @@
           target = animated;
           lastProgrammaticY = animated;
           stopAnimation();
-        }
-
-        function onKeyDown(e) {
-          if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return;
-          const el = document.activeElement;
-          if (el && el.matches && el.matches('input, textarea, select, [contenteditable="true"], button, a')) return;
-          const vh = window.innerHeight;
-          let step = 0;
-          switch (e.key) {
-            case 'PageDown': case ' ': step = vh * 0.85; break;
-            case 'PageUp': step = -vh * 0.85; break;
-            case 'ArrowDown': step = 120; break;
-            case 'ArrowUp': step = -120; break;
-            case 'Home': step = -getMaxScroll(); break;
-            case 'End': step = getMaxScroll(); break;
-            default: return;
-          }
-          const nextTarget = clamp(target + step, 0, getMaxScroll());
-          if (Math.abs(nextTarget - target) < 0.01) return;
-          e.preventDefault();
-          if (!isAnimating) animated = window.scrollY;
-          target = nextTarget;
-          startAnimation();
         }
 
         function onDocumentClick(e) {
@@ -1953,7 +1927,6 @@
           window.removeEventListener('wheel', onWheel);
           window.removeEventListener('scroll', onScroll);
           window.removeEventListener('resize', onResize);
-          window.removeEventListener('keydown', onKeyDown);
           document.removeEventListener('click', onDocumentClick);
           root.classList.remove('lenis', 'lenis-smooth');
           root.style.scrollBehavior = '';
@@ -1963,7 +1936,6 @@
         window.addEventListener('wheel', onWheel, { passive: false });
         window.addEventListener('scroll', onScroll, { passive: true });
         window.addEventListener('resize', onResize);
-        window.addEventListener('keydown', onKeyDown);
         document.addEventListener('click', onDocumentClick);
 
         window.__miniLenis = {
@@ -1983,43 +1955,7 @@
         };
       }
 
-      // ===== Smooth Scroll: pilihan pengguna (laluan ikut tetapan sistem) =====
-      const SMOOTH_KEY = 'radioSmoothScroll';
-      const smoothBtn = document.getElementById('smoothBtn');
-      const smoothText = document.getElementById('smoothText');
-      let smoothOverride = null;
-      try { smoothOverride = localStorage.getItem(SMOOTH_KEY); } catch (_) {}
-      const reducedMotion = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : null;
-
-      function shouldUseSmooth() {
-        if (smoothOverride === 'on') return true;
-        if (smoothOverride === 'off') return false;
-        return !(reducedMotion && reducedMotion.matches);
-      }
-
-      function syncSmoothScroll() {
-        if (window.__miniLenis && typeof window.__miniLenis.destroy === 'function') window.__miniLenis.destroy();
-        if (shouldUseSmooth()) initMiniLenis();
-        const on = shouldUseSmooth();
-        if (smoothBtn) {
-          smoothBtn.setAttribute('aria-pressed', String(on));
-          smoothBtn.style.opacity = on ? '1' : '0.6';
-        }
-        if (smoothText) smoothText.textContent = 'Smooth: ' + (on ? 'ON' : 'OFF');
-      }
-
-      if (smoothBtn) {
-        smoothBtn.addEventListener('click', () => {
-          smoothOverride = shouldUseSmooth() ? 'off' : 'on';
-          try { localStorage.setItem(SMOOTH_KEY, smoothOverride); } catch (_) {}
-          syncSmoothScroll();
-          if (typeof showNotification === 'function') showNotification('Smooth scroll ' + (smoothOverride === 'on' ? 'dihidupkan' : 'dimatikan'));
-        });
-      }
-      if (reducedMotion && reducedMotion.addEventListener) {
-        reducedMotion.addEventListener('change', () => { if (!smoothOverride) syncSmoothScroll(); });
-      }
-      syncSmoothScroll();
+      initMiniLenis();
     })();
   </script>
 </body>
