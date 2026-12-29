@@ -29,11 +29,6 @@
 
     html {
       scrollbar-gutter: stable;
-    }
-
-    /* Mini-Lenis aktif: elak konflik dengan scroll-behavior: smooth natif/CSS */
-    html.lenis,
-    html.lenis-smooth {
       scroll-behavior: auto;
     }
 
@@ -392,6 +387,7 @@
       to { background-position: -200% 0; }
     }
     @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
       .skeleton-card { animation: none; }
     }
     .station-card:hover { border-color: #fff; transform: translateY(-3px); box-shadow: 0 5px 15px rgba(255,255,255,0.1); }
@@ -1759,203 +1755,136 @@
         showNotification('Radio Malaysia berjaya dipasang');
       });
 
-      // ===== Mini-Lenis: enjin smooth scroll berasaskan JS =====
-      function initMiniLenis() {
-        const root = document.documentElement;
+      // ===== Smooth scroll: sama seperti kalendar V4 Mercury (smoothEngine) =====
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+      const smoothEngine = (function () {
+        if (reduceMotion.matches) return null;
+        document.documentElement.style.scrollBehavior = 'auto';
+        const html = document.documentElement;
         const LERP = 0.1;
-        const SNAP_EPSILON = 0.5;
-        const reducedMotionQuery = window.matchMedia
-          ? window.matchMedia('(prefers-reduced-motion: reduce)')
-          : null;
+        const WHEEL_LINE = 100 / 6;
+        let target = window.pageYOffset;
+        let animated = target;
+        let raf = 0;
+        let time = 0;
+        let running = false;
 
-        // Hormati tetapan aksesibiliti: jangan aktifkan enjin
-        if (reducedMotionQuery && reducedMotionQuery.matches) return;
+        function limit() { return Math.max(0, html.scrollHeight - window.innerHeight); }
+        function clamp(y) { return Math.max(0, Math.min(limit(), y)); }
+        function actual() { return window.pageYOffset; }
 
-        const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
-        const getMaxScroll = () => Math.max(0, root.scrollHeight - window.innerHeight);
-
-        let animated = window.scrollY;
-        let target = animated;
-        let lastProgrammaticY = animated;
-        let rafId = null;
-        let lastFrameTime = 0;
-        let isAnimating = false;
-
-        root.style.scrollBehavior = 'auto';
-        root.classList.add('lenis', 'lenis-smooth');
-
-        function applyScroll(y) {
-          lastProgrammaticY = y;
-          window.scrollTo(0, y);
-        }
-
-        function stopAnimation() {
-          if (rafId !== null) {
-            cancelAnimationFrame(rafId);
-            rafId = null;
+        function frame(now) {
+          raf = 0;
+          const dt = time ? Math.max(0, (now - time) / 1000) : 0;
+          time = now;
+          if (running) {
+            animated += (target - animated) * (1 - Math.exp(-LERP * 60 * dt));
+            if (Math.round(animated) === Math.round(target)) {
+              animated = target;
+              running = false;
+            }
+            window.scrollTo(0, animated);
           }
-          isAnimating = false;
-          lastFrameTime = 0;
-          root.classList.remove('lenis-scrolling');
+          if (running) raf = window.requestAnimationFrame(frame);
+          else time = 0;
         }
 
-        function tick(timestamp) {
-          rafId = null;
-          if (!lastFrameTime) lastFrameTime = timestamp;
-          const dt = Math.min((timestamp - lastFrameTime) / 1000, 0.1);
-          lastFrameTime = timestamp;
+        function wake() {
+          if (!raf) {
+            time = 0;
+            raf = window.requestAnimationFrame(frame);
+          }
+        }
 
-          target = clamp(target, 0, getMaxScroll());
-          const diff = target - animated;
-          if (Math.abs(diff) <= SNAP_EPSILON) {
+        function scrollTo(y, opts) {
+          opts = opts || {};
+          target = clamp(y);
+          if (opts.immediate) {
             animated = target;
-            applyScroll(animated);
-            root.classList.remove('lenis-scrolling');
-            isAnimating = false;
-            lastFrameTime = 0;
+            window.scrollTo(0, target);
+            running = false;
             return;
           }
-
-          animated += diff * (1 - Math.exp(-LERP * 60 * dt));
-          applyScroll(animated);
-          root.classList.add('lenis-scrolling');
-          rafId = requestAnimationFrame(tick);
+          running = true;
+          wake();
         }
 
-        function startAnimation() {
-          if (rafId !== null) return;
-          isAnimating = true;
-          lastFrameTime = performance.now();
-          root.classList.add('lenis-smooth');
-          rafId = requestAnimationFrame(tick);
-        }
+        window.addEventListener('wheel', function (e) {
+          if (e.ctrlKey || e.defaultPrevented) return;
+          if (document.body.classList.contains('has-viewer') ||
+              document.body.style.overflow === 'hidden' ||
+              html.style.overflow === 'hidden') return;
+          const mult = e.deltaMode === 1 ? WHEEL_LINE : e.deltaMode === 2 ? window.innerHeight : 1;
+          const dy = e.deltaY * mult;
+          if (!dy) return;
+          if (e.cancelable) e.preventDefault();
+          target = clamp((running ? target : actual()) + dy);
+          running = true;
+          wake();
+        }, { passive: false });
 
-        function isScrollLocked() {
-          return document.body.style.overflow === 'hidden' || root.style.overflow === 'hidden';
-        }
-
-        function hasPreventAttribute(e) {
-          const blocked = '[data-lenis-prevent], [data-lenis-prevent-wheel], [data-lenis-prevent-vertical]';
-          const path = typeof e.composedPath === 'function' ? e.composedPath() : [];
-          for (const node of path) {
-            if (node && node.nodeType === 1 && node.matches && node.matches(blocked)) return true;
+        window.addEventListener('scroll', function () {
+          if (!running) {
+            const y = actual();
+            animated = y;
+            target = y;
           }
-          const el = e.target && e.target.closest ? e.target.closest(blocked) : null;
-          return Boolean(el);
-        }
+        }, { passive: true });
 
-        function onWheel(e) {
-          if (e.defaultPrevented || e.ctrlKey || !e.deltaY) return;
-          if (isScrollLocked() || hasPreventAttribute(e)) return;
+        window.addEventListener('resize', function () {
+          target = clamp(target);
+          animated = clamp(animated);
+        });
 
-          const multiplier = e.deltaMode === 1 ? 100 / 6
-            : e.deltaMode === 2 ? window.innerHeight
-            : 1;
-          const delta = e.deltaY * multiplier;
-          const nextTarget = clamp(target + delta, 0, getMaxScroll());
-          if (nextTarget === target) return; // di sempadan: serah kepada scroll native
+        return { scrollTo: scrollTo, clamp: clamp, actual: actual };
+      })();
+      window.__smoothEngine = smoothEngine;
 
-          e.preventDefault();
-          if (!isAnimating) animated = window.scrollY;
-          target = nextTarget;
-          startAnimation();
-        }
-
-        function onScroll() {
-          const current = window.scrollY;
-
-          // Semasa animasi JS: jangan reset state (elak stutter/terhenti di hujung).
-          // Ambil alih hanya bila ini jelas scroll natif sebenar (scrollbar/keyboard/programmatic luar).
-          if (isAnimating) {
-            if (Math.abs(current - lastProgrammaticY) > 2) {
-              animated = current;
-              target = current;
-              lastProgrammaticY = current;
-              stopAnimation();
-            }
-            return;
-          }
-
-          // Scroll natif: sync state
-          animated = current;
-          target = current;
-          lastProgrammaticY = current;
-        }
-
-        function onResize() {
-          animated = window.scrollY;
-          target = animated;
-          lastProgrammaticY = animated;
-          stopAnimation();
-        }
-
-        function onDocumentClick(e) {
-          if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-          const link = e.target && e.target.closest ? e.target.closest('a[href]') : null;
-          if (!link) return;
-          if (link.hasAttribute('target') && link.getAttribute('target') !== '_self') return;
-
-          const href = link.getAttribute('href');
-          if (!href || !href.startsWith('#')) return;
-
-          let id = '';
-          try { id = decodeURIComponent(href.slice(1)); } catch (_) { id = href.slice(1); }
-          const targetEl = id ? document.getElementById(id) : null;
-          if (id && !targetEl) return;
-
-          e.preventDefault();
-          animated = window.scrollY;
-          target = targetEl
-            ? clamp(targetEl.getBoundingClientRect().top + window.scrollY, 0, getMaxScroll())
-            : 0;
-          startAnimation();
-
-          history.replaceState(null, '', id ? '#' + id : window.location.pathname + window.location.search);
-
-          // Pindah fokus secara aksesibel tanpa menyebabkan lompatan scroll
-          if (targetEl) {
-            if (!targetEl.hasAttribute('tabindex')) {
-              targetEl.setAttribute('tabindex', '-1');
-              targetEl.addEventListener('blur', () => targetEl.removeAttribute('tabindex'), { once: true });
-            }
-            if (typeof targetEl.focus === 'function') targetEl.focus({ preventScroll: true });
-          }
-        }
-
-        function destroy() {
-          stopAnimation();
-          window.removeEventListener('wheel', onWheel);
-          window.removeEventListener('scroll', onScroll);
-          window.removeEventListener('resize', onResize);
-          document.removeEventListener('click', onDocumentClick);
-          root.classList.remove('lenis', 'lenis-smooth');
-          root.style.scrollBehavior = '';
-          if (window.__miniLenis && window.__miniLenis.destroy === destroy) delete window.__miniLenis;
-        }
-
-        window.addEventListener('wheel', onWheel, { passive: false });
-        window.addEventListener('scroll', onScroll, { passive: true });
-        window.addEventListener('resize', onResize);
-        document.addEventListener('click', onDocumentClick);
-
-        window.__miniLenis = {
-          destroy,
-          scrollTo(y, immediate = false) {
-            const next = clamp(y, 0, getMaxScroll());
-            if (immediate) {
-              stopAnimation();
-              animated = next;
-              target = next;
-              applyScroll(next);
-            } else {
-              target = next;
-              startAnimation();
-            }
-          },
-        };
+      function scrollBehavior() {
+        return reduceMotion.matches ? 'auto' : 'smooth';
       }
 
-      initMiniLenis();
+      function smoothScrollTo(top) {
+        if (smoothEngine) {
+          smoothEngine.scrollTo(top);
+          return;
+        }
+        window.scrollTo({ top: top, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+      }
+
+      // Sama kedudukan dengan scrollIntoView (termasuk scroll-margin-top)
+      function targetScrollTop(target) {
+        const margin = parseFloat(window.getComputedStyle(target).scrollMarginTop) || 0;
+        const top = window.scrollY + target.getBoundingClientRect().top - margin;
+        const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+        return Math.round(Math.min(Math.max(0, top), max));
+      }
+
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        const link = e.target && e.target.closest ? e.target.closest('a[href^="#"]') : null;
+        if (!link) return;
+        if (link.hasAttribute('target') && link.getAttribute('target') !== '_self') return;
+        const href = link.getAttribute('href');
+        if (!href || href === '#') return;
+        let id = '';
+        try { id = decodeURIComponent(href.slice(1)); } catch (_) { id = href.slice(1); }
+        const target = id ? document.getElementById(id) : null;
+        if (!target) return;
+        e.preventDefault();
+        const top = targetScrollTop(target);
+        if (reduceMotion.matches) {
+          target.scrollIntoView({ behavior: 'auto', block: 'start' });
+        } else {
+          smoothScrollTo(top);
+        }
+        try {
+          history.replaceState(null, '', '#' + id);
+        } catch (error) {
+          location.hash = '#' + id;
+        }
+      });
     })();
   </script>
 </body>
