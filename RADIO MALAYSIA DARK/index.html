@@ -723,12 +723,12 @@
         { name: 'Perindu FM', url: 'http://167.114.131.90:5744/stream', type: 'aac' },
         { name: 'Rentap Station', url: 'http://cloud.tujuh.my:8000/stream', type: 'aac' }
       ];
-      // ==================== RELAY HTTPS (untuk 9 strim HTTP sahaja) ====================
+      // ==================== RELAY HTTPS (untuk 10 strim HTTP sahaja) ====================
       // App dilayan HTTPS → browser sekat strim http:// (mixed content / Media error code 4).
       // Deploy cloudflare-relay.js ke Cloudflare Worker, kemudian simpan URL worker
       // di Maintenance Mode → "URL Relay HTTPS" (disimpan dalam localStorage peranti).
-      // Boleh juga tetapkan terus di sini: const HTTPS_RELAY_BASE = 'https://...workers.dev';
-      const HTTPS_RELAY_BASE = '';
+      // URL relay tetap (Live): semua peranti terus guna tanpa setup manual.
+      const HTTPS_RELAY_BASE = 'https://radio-my-relay.zahiruddin.workers.dev';
       const RELAY_KEY = {
         'Radio KPKT': 'kpkt',
         'Nasyid FM': 'nasyid',

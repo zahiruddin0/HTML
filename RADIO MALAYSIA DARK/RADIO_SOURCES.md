@@ -49,8 +49,8 @@ Bila app dibuka/pasang melalui **HTTPS**, browser menyekat mana-mana strim `http
 **Cara pasang (sekali sahaja, percuma):**
 1. Simpan skrip `cloudflare-relay.js` (juga disertakan penuh di bawah) — ia **whitelist 10 URL ini sahaja**, bukan open proxy.
 2. Cloudflare Dashboard → **Workers & Pages → Create → Worker** → namakan mis. `radio-my-relay` → **Deploy** → **Edit code** → tampal skrip → **Deploy**.
-3. Salin URL worker (`https://radio-my-relay.<subdomain>.workers.dev`).
-4. Buka app → **Maintenance Mode → URL Relay HTTPS → tampal → Simpan Relay HTTPS**. URL disimpan dalam `localStorage` peranti itu; app akan guna `https://<worker>/?s=<kunci>` untuk main & semak 10 stesen ini, manakala `infoUrl` / "Salin Senarai Rosak" kekal tunjuk URL asal. Boleh juga tetapkan kekal pada pemboleh ubah `HTTPS_RELAY_BASE` dalam `index.html`.
+3. **Sudah deploy & aktif:** `https://radio-my-relay.zahiruddin.workers.dev` (disahkan 2026-12-29: kesemua 10 kunci `?s=` balas HTTP 200 `audio/*` + CORS `*`, kunci lain 404). Jika perlu deploy semula pada akaun lain, gantikan subdomain anda.
+4. URL tersebut **sudah ditetapkan kekal** pada pemboleh ubah `HTTPS_RELAY_BASE` dalam kedua-dua `index.html` (V2), jadi semua peranti terus berfungsi tanpa setup manual. Buka app → **Maintenance Mode → URL Relay HTTPS** untuk lihat/override setempat (`localStorage` peranti); app guna `https://<worker>/?s=<kunci>` untuk main & semak 10 stesen ini, manakala `infoUrl` / "Salin Senarai Rosak" kekal tunjuk URL asal.
 5. Tekan **Mula Semak** — kesemua 10 patut jadi `OK`. Uji main balik setiap satu.
 
 <details>
@@ -80,12 +80,12 @@ Bila app dibuka/pasang melalui **HTTPS**, browser menyekat mana-mana strim `http
 const STREAMS = {
   kpkt: 'http://listen.kpkt.gov.my:8000/stream',
   nasyid: 'http://stereo.nasyidfm.com:8000/stream.nsv',
-  '3g': 'http://167.114.131.90:5232/;stream.aac',
+  '3g': 'http://ip90.ip-167-114-131.net:5232/;stream.aac',
   kcfm: 'http://www.kcfm.org:8000/stream',
   alamseni: 'http://s1.cmesolution.my:6178/stream.mp3',
-  iras: 'http://167.114.131.90:5300/stream',
+  iras: 'http://ip90.ip-167-114-131.net:5300/stream',
   skychatz: 'http://java.skychatz.org:8080/;stream/1',
-  perindu: 'http://167.114.131.90:5744/stream',
+  perindu: 'http://ip90.ip-167-114-131.net:5744/stream',
   rentap: 'http://cloud.tujuh.my:8000/stream',
   rentakpelangi: 'http://stream.tujuh.my/proxy/rpmfm/stream',
   // Langkawi FM: RTM mount 404 sejak 2026-12-28; kekal di sini supaya boleh
@@ -524,3 +524,4 @@ Laman-laman ini pernah disemak/digunakan sebagai rujukan semasa projek (campur h
 - 2026-12-28 (pukal): Tambah butang "Salin Senarai Rosak" dalam Maintenance Mode + arahan kemas kini pukal (1 arahan untuk semua stesen rosak) dalam Seksyen 1.
 
 - 2026-12-28 (pukal 10 stesen rosak): Diagnostik — 10 stesen HTTP masih hidup (HTTP 200 audio) tetapi disekat mixed content pada PWA HTTPS; diselesaikan dengan `cloudflare-relay.js` (Cloudflare Worker whitelist) + `streamUrl()` + input "URL Relay HTTPS" dalam Maintenance Mode (kedua-dua V2). Langkawi FM betul-betul 404/dihentikan RTM → dikeluarkan daripada senarai (101 → 100 stesen) & direkod dalam Seksyen 5.1. V1: entri Langkawi FM dibuang.
+- 2026-12-29: Worker `radio-my-relay` **dideploy & aktif** di `https://radio-my-relay.zahiruddin.workers.dev`; URL ini ditetapkan kekal dalam `HTTPS_RELAY_BASE` (kedua-dua V2) supaya semua peranti terus main tanpa setup manual. Nota teknikal: Cloudflare Workers menolak fetch ke IP mentah (`167.114.131.90` → 403/502), jadi 3 kunci (`3g`, `iras`, `perindu`) dalam worker guna hostname `ip90.ip-167-114-131.net` (URL asal dalam `index.html` tidak berubah). Semua 10 kunci disahkan HTTP 200 audio + CORS `*`, kunci lain 404.
