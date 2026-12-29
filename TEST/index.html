@@ -232,21 +232,45 @@ html[data-theme="malam"] .plate:hover{box-shadow:0 12px 40px rgba(0,0,0,.4)}
   border-radius:12px;overflow:hidden;
   aspect-ratio:1/1;
 }
+.plate-media::before{
+  content:"";position:absolute;inset:-1px;z-index:1;
+  background:linear-gradient(110deg,
+    color-mix(in srgb, var(--canvas-alt) 100%, transparent) 8%,
+    color-mix(in srgb, var(--surface) 92%, #fff) 18%,
+    color-mix(in srgb, var(--canvas-alt) 100%, transparent) 33%);
+  background-size:200% 100%;
+  animation:plate-shimmer 1.6s linear infinite;
+  opacity:0;transition:opacity .35s ease;
+  pointer-events:none;
+}
+.plate.is-loading .plate-media::before{opacity:1}
+.plate.is-ready .plate-media::before,
+.plate.is-error .plate-media::before{opacity:0;animation:none}
 .plate-media img{
+  position:relative;z-index:0;
   width:100%;height:100%;object-fit:cover;display:block;
-  transition:transform .35s ease,opacity .3s ease;
+  opacity:1;transform:scale(1);
+  transition:transform .45s ease,opacity .45s ease;
 }
-.plate-open:hover .plate-media img{transform:scale(1.01)}
-.plate.is-loading .plate-media img{opacity:.35}
+.plate.is-loading .plate-media img{opacity:0;transform:scale(1.01)}
+.plate.is-ready .plate-media img{opacity:1;transform:scale(1)}
+.plate.is-error .plate-media img{opacity:0}
+.plate-open:hover .plate.is-ready .plate-media img{transform:scale(1.015)}
 .plate-status{
-  position:absolute;inset:0;display:grid;place-items:center;
+  position:absolute;inset:0;z-index:2;display:grid;place-items:center;
   padding:20px;text-align:center;
-  font-size:14px;color:var(--ink-secondary);
-  background:color-mix(in srgb, var(--surface) 72%, transparent);
+  font-size:13px;color:var(--ink-secondary);
+  background:transparent;
 }
-.plate-status[hidden]{display:none !important}
-.plate.is-error .plate-status{color:#b42318}
+.plate.is-loading .plate-status{
+  align-items:end;
+  padding-bottom:16px;
+  background:linear-gradient(to top, color-mix(in srgb, var(--surface) 55%, transparent), transparent 45%);
+}
+.plate.is-error .plate-status{background:color-mix(in srgb, var(--surface) 72%, transparent);color:#b42318}
 html[data-theme="malam"] .plate.is-error .plate-status{color:#ff8a80}
+.plate-status[hidden]{display:none !important}
+@keyframes plate-shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .plate-action{
   display:inline-flex;align-items:center;gap:6px;
   margin-top:14px;
@@ -402,6 +426,9 @@ html[data-theme="malam"] .plate.is-error .plate-status{color:#ff8a80}
   <noscript>
     <style>
       .page-loader { display: none !important; }
+      .plate-media::before { display: none !important; }
+      .plate-media img { opacity: 1 !important; transform: none !important; }
+      .plate-status { display: none !important; }
     </style>
   </noscript>
 </head>
