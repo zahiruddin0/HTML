@@ -1,0 +1,25 @@
+{
+  "name": "Kalendar Malaysia 2027",
+  "short_name": "Kalendar 2027",
+  "description": "Kalendar Malaysia 2027 dalam bentuk kalendar dinding digital. Lihat 12 bulan, zum gambar penuh, dan muat turun imej.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "lang": "ms",
+  "icons": [
+    {
+      "src": "https://raw.githubusercontent.com/zahiruddin0/HTML-2/refs/heads/main/PROFILE%20ZAHIRUDDIN/ZAHIRUDDIN.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any"
+    },
+    {
+      "src": "https://raw.githubusercontent.com/zahiruddin0/HTML-2/refs/heads/main/PROFILE%20ZAHIRUDDIN/ZAHIRUDDIN.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,11 +1,15 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="ms" data-theme="siang">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="description" content="Kalendar Malaysia 2027 dalam bentuk kalendar dinding digital. Lihat 12 bulan, zum gambar penuh, dan muat turun imej." />
   <meta name="theme-color" content="#ffffff" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Kalendar 2027" />
   <title>Kalendar Malaysia 2027 | Kalendar dinding digital</title>
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/jpeg" href="https://raw.githubusercontent.com/zahiruddin0/HTML-2/refs/heads/main/PROFILE%20ZAHIRUDDIN/ZAHIRUDDIN.jpg">
   <link rel="apple-touch-icon" href="https://raw.githubusercontent.com/zahiruddin0/HTML-2/refs/heads/main/PROFILE%20ZAHIRUDDIN/ZAHIRUDDIN.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1537,6 +1541,12 @@ html[data-theme="malam"] .plate.is-error .plate-status{color:#ff8a80}
           copyImageLink(month.url);
         }
       });
+
+      if ('serviceWorker' in navigator) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
     })();
   </script>
 </body>
