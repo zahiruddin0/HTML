@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="Radio Malaysia">
   <meta name="mobile-web-app-capable" content="yes">
-  <title>Radio Malaysia Â· strim langsung</title>
+  <title>Radio Malaysia · strim langsung</title>
   <!-- PWA (online sahaja; boleh pasang bila dilayan melalui HTTPS / localhost) -->
   <link rel="manifest" type="application/manifest+json" href="manifest.json">
   <!-- Ikon PWA tempatan (PNG 192 & 512, tepat untuk kriteria install) -->
@@ -983,7 +983,7 @@
           if (artist && title) return `${artist.txt} - ${title.txt}`;
           if (title) return title.txt;
           if (streamTitle) return streamTitle.txt;
-          return frames.length ? frames.map(f => f.txt).join(' Â· ').slice(0, 160) : '';
+          return frames.length ? frames.map(f => f.txt).join(' · ').slice(0, 160) : '';
         } catch (e) {
           return '';
         }
@@ -1063,7 +1063,7 @@
         if (RTM_NAMES.includes(n)) labels.push('ACRCloud RTM (proksi)');
         if (PROXY_SHOUTCAST[n]) labels.push('Shoutcast (proksi)');
         if (PROXY_OTHER[n]) labels.push(PROXY_OTHER[n] + ' (proksi)');
-        return labels.length ? labels.join(' Â· ') : 'Tiada sumber diketahui';
+        return labels.length ? labels.join(' · ') : 'Tiada sumber diketahui';
       }
 
       let metaTimer = null;
@@ -1196,10 +1196,10 @@
         if (station) {
           const st = getStatus(station.name);
           if (st.status === 'ok' || st.status === 'bad' || st.status === 'checking') {
-            infoStatus.textContent = `${statusLabel(st.status)}${st.detail ? ' Â· ' + st.detail : ''}`;
+            infoStatus.textContent = `${statusLabel(st.status)}${st.detail ? ' · ' + st.detail : ''}`;
           }
         }
-        infoSummary.textContent = station ? `Stesen dipilih Â· ${station.name}` : 'Pilih stesen untuk lihat info';
+        infoSummary.textContent = station ? `Stesen dipilih · ${station.name}` : 'Pilih stesen untuk lihat info';
       }
 
       function playStation(station) {
