@@ -13,12 +13,13 @@ Dokumen ini ialah **rujukan utama** untuk app `index.html` (V2 · ada info) dan 
 - **Sahkan sebelum tambah:** dapatkan URL strim sebenar (bukan halaman web sahaja), uji HTTP/Content-Type/boleh main (HLS/mpeg/aac). Rekod sumber.
 - **Bila kedua-dua diberi (`index.html` + `.md`):** semak & kemas kini kedua-duanya (V2 aktif; sync V1 bila diminta/berkaitan).
 - **PWA (online sahaja, minimum 5 fail):** `index.html` + `manifest.json` + `icon-192.png` + `icon-512.png` (`any maskable`) + `sw.js` (network-only, padam cache lama, tiada offline shell) + butang `Pasang App` (`beforeinstallprompt`). Boleh dipasang hanya bila dilayan HTTPS/localhost, bukan `file://`.
+- **Penanda Relay HTTPS sentiasa dikemas kini (wajib):** lajur `Relay HTTPS` dalam **Seksyen 2**, jadual + skrip `STREAMS` dalam **Seksyen 1**, dan `RELAY_KEY` dalam `index.html` mesti **sepadan setiap masa** dengan senarai stesen ber-URL `http://`. Bila tambah stesen HTTP: pilih kunci unik, daftarkan dalam ketiga-tiganya, sahkan `https://radio-my-relay.zahiruddin.workers.dev/?s=<kunci>` balas `200 audio/*`. Bila stesen dibuang atau ditukar ke HTTPS: padam penanda `✅` / kunci berkenaan (kunci `langkawi` kekal sebagai simpanan). Jangan biarkan jadual lapsan.
 
 ### Prosedur bila pengguna minta "tambah/fix/semak"
 1. Baca `index.html` (senarai stesen sedia ada) + dokumen ini (sumber & status rosak).
 2. Cari calon dari **sumber yang dipetakan** dalam Seksyen 4 (utamakan sumber rasmi/stabil). Jangan guna sumber yang sudah ditanda rosak.
-3. Sahkan strim (HTTP 200, jenis audio/HLS, tiada token expiring). Nota jika HTTP sahaja (mixed content) — boleh guna bila tiada HTTPS stabil.
-4. Tambah stesen ke `index.html` (format `{ name, url, type }` ; type `m3u8/mp3/aac`) + kemas kini Seksyen 2/4/5 dalam MD ini.
+3. Sahkan strim (HTTP 200, jenis audio/HLS, tiada token expiring). Jika HTTP sahaja (mixed content), **wajib** daftarkan relay HTTPS (Seksyen 1) sebelum/bersama tambahan stesen.
+4. Tambah stesen ke `index.html` (format `{ name, url, type }` ; type `m3u8/mp3/aac`) + kemas kini Seksyen 1 (jadual & `STREAMS` relay), **Seksyen 2 (lajur `Relay HTTPS`)**, 4/5 dalam MD ini; sahkan kiraan/stesen & penanda relay sepadan.
 5. Jalankan semakan sintaks: `node --check` pada skrip (atau semakan setara) dan rekod.
 6. Jika stesen rosak: cari pengganti dari laman yang sama/kumpulan yang sama (rujuk Seksyen 4), uji, ganti URL; jika tiada pengganti stabil, tandakan dalam Seksyen 5 (jangan padam rekod).
 
@@ -27,7 +28,7 @@ Bila pengguna kata **"fix semua yang rosak"**, **"semak semula yang rosak"**, **
 1. **Jangan tanya satu-satu dan jangan minta senarai nama.** Ambil semua stesen rosak sekali gus: sama ada terus guna senarai yang dipaste, atau jalankan semakan senyap ke atas **semua stesen** dalam `index.html` (HTTP/ICY/HLS, timeout 15 saat, concurrency 2, retry 1 — sama seperti Maintenance Mode).
 2. Untuk **setiap** stesen rosak: cari pengganti bermula dari **Seksyen 4A** (sumber rasmi: SYOK/Astro, RTM, Audio+, Media Prima, laman rasmi stesen), kemudian **4B** (direktori) jika tiada. Elak terus sumber/URL dalam **Seksyen 5**.
 3. Sahkan setiap pengganti: **Malaysia sahaja**, URL stabil (tiada `?md5=` / `expires=` / token sementara), HTTP 200 + kandungan audio/HLS/ICY sepadan dengan identiti stesen; nota jika HTTP sahaja (mixed content).
-4. Ganti URL dalam `index.html` (V2 aktif; **sync V1 & V2 - tiada info** bila berkaitan), kemas kini **Seksyen 2, 3, 5, 8** dalam MD ini (rekod URL lama → baru + tarikh + sumber). Jangan padam rekod tanpa notifikasi; jika tiada pengganti stabil, kekalkan dan tandakan dalam Seksyen 5.2 / laporan.
+4. Ganti URL dalam `index.html` (V2 aktif; **sync V1 & V2 - tiada info** bila berkaitan), kemas kini **Seksyen 2 (termasuk lajur `Relay HTTPS`), 3, 5, 8** dan **Seksyen 1 (jadual + `STREAMS` + `RELAY_KEY` jika status HTTP/HTTPS berubah)** dalam MD ini (rekod URL lama → baru + tarikh + sumber). Jangan padam rekod tanpa notifikasi; jika tiada pengganti stabil, kekalkan dan tandakan dalam Seksyen 5.2 / laporan.
 5. Semak sintaks (`node --check`) + kiraan stesen, kemudian ringkaskan **satu jadual** sahaja: `Nama | URL lama | URL baru / status | Sumber`. Push ke GitHub hanya bila diminta (repo `zahiruddin0/HTML`, folder `RADIO MALAYSIA DARK`).
 
 ### Relay HTTPS untuk strim HTTP (10 stesen, 2026-12-28)
@@ -140,118 +141,118 @@ export default {
 
 </details>
 
-> **Nota:** Jika stesen HTTP baru ditambah kemudian, tambah kunci + URL asalnya dalam `STREAMS` (worker) dan `RELAY_KEY` (`index.html`), **jangan** guna proxy awam pihak ketiga. Langkawi FM turut disediakan kunci `langkawi` dalam worker sebagai simpanan jika RTM pulihkan mountnya.
+> **Nota (wajib selaras setiap kemas kini):** Setiap stesen ber-`http://` dalam `index.html` mesti ada kunci sepadan dalam `RELAY_KEY`, `STREAMS` (worker & skrip penuh di atas), jadual Seksyen 1 **dan** lajur `Relay HTTPS` Seksyen 2. **Jangan** guna proxy awam pihak ketiga. Langkawi FM turut disediakan kunci `langkawi` dalam worker sebagai simpanan jika RTM pulihkan mountnya.
 
 ### Definisi status
 - **AKTIF** = ada dalam app, URL disahkan stabil (setakat semakan terakhir).
 - **ROSak/TOLAK** = jangan tambah/semak semula tanpa arahan (URL mati/token/CORS/tiada strim jelas).
 - **CALON** = ditemui tapi belum disahkan/tambah (perlu pengesahan).
 
-## 2) Senarai Stesen Aktif Dalam App (100 stesen, dikemas kini 2026-12-28)
+## 2) Senarai Stesen Aktif Dalam App (100 stesen, dikemas kini 2026-12-29)
 ## Senarai penuh radio dalam index.html (nama + link)
 
-| # | Nama Radio | URL Stream | Jenis |
-|---:|---|---|---|
-| 1 | Johor FM | `https://14943.live.streamtheworld.com:443/JOHOR_FMAAC_SC` | aac |
-| 2 | Era | `https://n06-us.rcs.revma.com/crec9cmbv4uvv/hls.m3u8` | m3u8 |
-| 3 | Era FM Sarawak | `https://n05-us.rcs.revma.com/bkqfqkrbv4uvv/hls.m3u8` | m3u8 |
-| 4 | Era FM Sabah | `https://stream.rcs.revma.com/4p3nqmmbv4uvv/hls.m3u8` | m3u8 |
-| 5 | Hot FM | `https://stream.rcs.revma.com/drakdf8mtd3vv/hls.m3u8` | m3u8 |
-| 6 | Sinar | `https://n01.rcs.revma.com/azatk0tbv4uvv/1_11a5yc3kn9ion02/playlist.m3u8` | m3u8 |
-| 7 | Gegar | `https://n04.rcs.revma.com/cn0zcqsbv4uvv/4_1l8b0uuius0ad02/playlist.m3u8` | m3u8 |
-| 8 | Suria FM | `https://22243.live.streamtheworld.com:443/SURIA_FM.mp3` | mp3 |
-| 9 | Asyik FM | `https://22273.live.streamtheworld.com:443/ASYIK_FMAAC_SC` | aac |
-| 10 | Zayan | `https://n08-us.rcs.revma.com/7ww2a4tbv4uvv/hls.m3u8` | m3u8 |
-| 11 | Ikim FM | `https://stream.rcs.revma.com/kz3pdu9wz2nwv/hls.m3u8` | m3u8 |
-| 12 | Hitz FM | `https://stream.rcs.revma.com/488kt4sbv4uvv/hls.m3u8` | m3u8 |
-| 13 | Fly FM | `https://n10-us.rcs.revma.com/q17aka9mtd3vv` | aac |
-| 14 | Mix FM | `https://n06.rcs.revma.com/v5pq3htbv4uvv/6_18aiu7hejxpf402/playlist.m3u8` | m3u8 |
-| 15 | Lite FM | `https://stream.rcs.revma.com/2483gbtbv4uvv/hls.m3u8` | m3u8 |
-| 16 | My FM | `https://stream.rcs.revma.com/hc3unrtbv4uvv/hls.m3u8` | m3u8 |
-| 17 | Eight FM | `https://stream.rcs.revma.com/qp0xrd9mtd3vv/hls.m3u8` | m3u8 |
-| 18 | 988 FM | `https://22243.live.streamtheworld.com:443/988_FM.mp3` | mp3 |
-| 19 | Ai FM | `https://22283.live.streamtheworld.com:443/AI_FMAAC_SC` | aac |
-| 20 | Melody FM | `https://n05.rcs.revma.com/2u1n6dtbv4uvv/5_bl5fx9vxqa7002/playlist.m3u8` | m3u8 |
-| 21 | Raaga FM | `https://n06.rcs.revma.com/1ut6qwtbv4uvv/6_1grktyf0p5qpr02/playlist.m3u8` | m3u8 |
-| 22 | Minnal FM | `https://22283.live.streamtheworld.com:443/MINNAL_FMAAC_SC` | aac |
-| 23 | Best FM | `https://n05-us.rcs.revma.com/h34x4kgg9hhvv` | aac |
-| 24 | Kool 101 | `https://stream.rcs.revma.com/3930238mtd3vv/hls.m3u8` | m3u8 |
-| 25 | Traxx FM | `https://22273.live.streamtheworld.com:443/TRAXX_FMAAC_SC` | aac |
-| 26 | Manis FM | `https://n04.rcs.revma.com/nzgauqq1v7zuv?rj-ttl=5&rj-tok=AAABk0iQHXoAHiTOyor8YOoWlA` | mp3 |
-| 27 | Molek FM | `https://stream.rcs.revma.com/z56xa78mtd3vv/hls.m3u8` | m3u8 |
-| 28 | Klasik FM | `https://22253.live.streamtheworld.com:443/RADIO_KLASIKAAC.aac` | aac |
-| 29 | Nasional FM | `https://22253.live.streamtheworld.com:443/NASIONAL_FMAAC_SC` | aac |
-| 30 | Kelantan FM | `https://22253.live.streamtheworld.com/KELANTAN_FMAAC.aac` | aac |
-| 31 | Terengganu FM | `https://22243.live.streamtheworld.com:443/TERENGGANU_FMAAC_SC` | aac |
-| 32 | Pahang FM | `https://22253.live.streamtheworld.com:443/PAHANG_FMAAC.aac` | aac |
-| 33 | Kedah FM | `https://22283.live.streamtheworld.com:443/KEDAH_FMAAC_SC` | aac |
-| 34 | Perak FM | `https://22253.live.streamtheworld.com:443/PERAK_FMAAC.aac` | aac |
-| 35 | KL FM | `https://22273.live.streamtheworld.com:443/KL_FMAAC_SC` | aac |
-| 36 | Selangor FM | `https://22273.live.streamtheworld.com:443/SELANGOR_FMAAC_SC` | aac |
-| 37 | Negeri FM | `https://22283.live.streamtheworld.com:443/NEGERI_FMAAC_SC` | aac |
-| 38 | Melaka FM | `https://22243.live.streamtheworld.com:443/MELAKA_FMAAC_SC` | aac |
-| 39 | Sabah FM | `https://22253.live.streamtheworld.com:443/SABAH_FMAAC.aac` | aac |
-| 40 | Sabah VFM | `https://22253.live.streamtheworld.com:443/SABAH_VFMAAC.aac` | aac |
-| 41 | Sarawak FM | `https://22273.live.streamtheworld.com:443/SARAWAK_FMAAC.aac` | aac |
-| 42 | BFM | `https://22253.live.streamtheworld.com/BFMAAC.aac` | aac |
-| 43 | Awani FM | `https://d2idp3hzkhjpih.cloudfront.net/out/v1/4b85d9c2bf97413eb0c9fd875599b837/index_3.m3u8` | m3u8 |
-| 44 | Wai FM iban | `https://22283.live.streamtheworld.com:443/WAI_FM_IBANAAC.aac` | aac |
-| 45 | GoXuan | `https://n07a-eu.rcs.revma.com/xt9nhzsbv4uvv/7_1kpxic2j08fx102/playlist.m3u8?rj-ttl=5&rj-tok=AAABk0ivpMMAofdsXSo_Xm0zMQ` | m3u8 |
-| 46 | Sinar FM Rock Kapak | `https://stream.rcs.revma.com/azatk0tbv4uvv/hls.m3u8` | m3u8 |
-| 47 | Cats FM | `https://n05.rcs.revma.com/51qe53rv0y3vv.m4a` | m4a |
-| 48 | Bapakku FM | `https://servidor30-2.brlogic.com:7048/live` | mp3 |
-| 49 | Mutiara FM | `https://22243.live.streamtheworld.com/MUTIARA_FMAAC_SC` | aac |
-| 50 | Perlis FM | `https://22243.live.streamtheworld.com/PERLIS_FMAAC_SC` | aac |
-| 51 | Kupi Kupi FM | `https://n05.rcs.revma.com/axht8yawe1bwv?rj-ttl=5&rj-tok=AAABl9iJ47QAYuY0lBhb6a0OXw` | mp3 |
-| 52 | Jei FM | `https://usa3.fastcast4u.com/proxy/jeifm?mp=/stream/1/` | mp3 |
-| 53 | Labuan FM | `https://22243.live.streamtheworld.com/LABUAN_FMAAC_SC` | aac |
-| 54 | Rakita FM | `https://22243.live.streamtheworld.com:443/RAKITAAAC_SC` | aac |
-| 55 | Osai FM | `https://stream.rcs.revma.com/60s783vbv4uvv/hls.m3u8` | m3u8 |
-| 56 | Oli 96.8 | `https://22393.live.streamtheworld.com/OLI968FMAAC.aac` | aac |
-| 57 | Tawau FM | `https://22253.live.streamtheworld.com/TAWAU_FMAAC.aac` | aac |
-| 58 | Kristal FM | `https://play.thestreamtech.com:7038/index.html` | mp3 |
-| 59 | Buletin FM | `https://stream.rcs.revma.com/3930238mtd3vv/hls.m3u8` | m3u8 |
-| 60 | Love 972 | `https://28453.live.streamtheworld.com/LOVE972FM_PREM.aac` | aac |
-| 61 | India Beat FM | `https://stream.rcs.revma.com/hrcdg9ubv4uvv/hls.m3u8` | m3u8 |
-| 62 | Classic Rock FM | `https://stream.rcs.revma.com/fk3507vbv4uvv/hls.m3u8` | m3u8 |
-| 63 | 987 FM | `https://28443.live.streamtheworld.com/987FM_PREM.aac` | aac |
-| 64 | YES 933 | `https://28313.live.streamtheworld.com/YES933_PREM.aac` | aac |
-| 65 | Red FM (Kuching) | `https://22273.live.streamtheworld.com/RED_FMAAC.aac` | aac |
-| 66 | 883 FM | `https://22283.live.streamtheworld.com/883JIA.mp3` | mp3 |
-| 67 | Gold FM | `https://stream.rcs.revma.com/fxq2n9tbv4uvv/hls.m3u8` | m3u8 |
-| 68 | UFM 100.3 | `https://22283.live.streamtheworld.com/UFM_1003AAC.aac` | aac |
-| 69 | Kenyalang FM | `https://stream.rcs.revma.com/qyg9zmvbv4uvv/hls.m3u8` | m3u8 |
-| 70 | Bayu FM | `https://stream-eu-a.rcs.revma.com/ywpe7mqb54uvv/6_glpo8niyqr7e02/playlist.m3u8` | m3u8 |
-| 71 | RADIOROSAK | `https://radiorosak.radioca.st/stream` | mp3 |
-| 72 | Jazz FM | `https://stream.rcs.revma.com/c718dfvbv4uvv/hls.m3u8` | m3u8 |
-| 73 | Jazz Lounge FM | `https://eu8.fastcast4u.com/proxy/lch?mp=/1` | mp3 |
-| 74 | Opus FM | `https://stream.rcs.revma.com/aqvp4yvbv4uvv/hls.m3u8` | m3u8 |
-| 75 | MyKampus FM | `https://usa10.fastcast4u.com/voicespl` | mp3 |
-| 76 | Sandakan FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/SANDAKAN_FMAAC_SC` | aac |
-| 77 | Keningau FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/KENINGAU_FM.mp3` | mp3 |
-| 78 | Miri FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/MIRI_FM.mp3` | mp3 |
-| 79 | Sibu FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/SIBU_FM.mp3` | mp3 |
-| 80 | Bintulu FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/BINTULU_FM.mp3` | mp3 |
-| 81 | Wai FM Bidayuh | `https://playerservices.streamtheworld.com/api/livestream-redirect/WAI_FM_BK.mp3` | mp3 |
-| 82 | Radio KPKT | `http://listen.kpkt.gov.my:8000/stream` | mp3 |
-| 83 | Nasyid FM | `http://stereo.nasyidfm.com:8000/stream.nsv` | aac |
-| 84 | Amboi FM | `https://amboifm.iradio.work:8000/stream` | aac |
-| 85 | Radio MPSepang | `https://listen.radioking.com/radio/668203/stream/732199` | mp3 |
-| 86 | LIMBANGfm | `https://playerservices.streamtheworld.com/api/livestream-redirect/LIMBANGAAC.m3u8` | m3u8 |
-| 87 | SRI AMANfm | `https://playerservices.streamtheworld.com/api/livestream-redirect/SRIAMAN_FMAAC.m3u8` | m3u8 |
-| 88 | Radio Muzik | `https://playerservices.streamtheworld.com/api/livestream-redirect/MUZIKFMAAC.m3u8` | m3u8 |
-| 89 | Radio Bisnes | `https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOBISNESAAC.m3u8` | m3u8 |
-| 90 | Radio Gema Borneo | `https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_BORNEOAAC.m3u8` | m3u8 |
-| 91 | 3G FM | `http://167.114.131.90:5232/;stream.aac` | aac |
-| 92 | Gemersik FM | `https://gemersikfm.iradio.work:8000/stream` | mp3 |
-| 93 | MACCFM.my | `https://listen.radioking.com/radio/560261/stream/619850` | mp3 |
-| 94 | KCFM Radio | `http://www.kcfm.org:8000/stream` | mp3 |
-| 95 | Alam Seni FM | `http://s1.cmesolution.my:6178/stream.mp3` | aac |
-| 96 | Rentak Pelangi Muzik FM | `http://stream.tujuh.my/proxy/rpmfm/stream` | aac |
-| 97 | Radio Iras FM | `http://167.114.131.90:5300/stream` | aac |
-| 98 | SkyChatzFM | `http://java.skychatz.org:8080/;stream/1` | mp3 |
-| 99 | Perindu FM | `http://167.114.131.90:5744/stream` | aac |
-| 100 | Rentap Station | `http://cloud.tujuh.my:8000/stream` | aac |
+| # | Nama Radio | URL Stream | Jenis | Relay HTTPS |
+|---:|---|---|---|---|
+| 1 | Johor FM | `https://14943.live.streamtheworld.com:443/JOHOR_FMAAC_SC` | aac | — |
+| 2 | Era | `https://n06-us.rcs.revma.com/crec9cmbv4uvv/hls.m3u8` | m3u8 | — |
+| 3 | Era FM Sarawak | `https://n05-us.rcs.revma.com/bkqfqkrbv4uvv/hls.m3u8` | m3u8 | — |
+| 4 | Era FM Sabah | `https://stream.rcs.revma.com/4p3nqmmbv4uvv/hls.m3u8` | m3u8 | — |
+| 5 | Hot FM | `https://stream.rcs.revma.com/drakdf8mtd3vv/hls.m3u8` | m3u8 | — |
+| 6 | Sinar | `https://n01.rcs.revma.com/azatk0tbv4uvv/1_11a5yc3kn9ion02/playlist.m3u8` | m3u8 | — |
+| 7 | Gegar | `https://n04.rcs.revma.com/cn0zcqsbv4uvv/4_1l8b0uuius0ad02/playlist.m3u8` | m3u8 | — |
+| 8 | Suria FM | `https://22243.live.streamtheworld.com:443/SURIA_FM.mp3` | mp3 | — |
+| 9 | Asyik FM | `https://22273.live.streamtheworld.com:443/ASYIK_FMAAC_SC` | aac | — |
+| 10 | Zayan | `https://n08-us.rcs.revma.com/7ww2a4tbv4uvv/hls.m3u8` | m3u8 | — |
+| 11 | Ikim FM | `https://stream.rcs.revma.com/kz3pdu9wz2nwv/hls.m3u8` | m3u8 | — |
+| 12 | Hitz FM | `https://stream.rcs.revma.com/488kt4sbv4uvv/hls.m3u8` | m3u8 | — |
+| 13 | Fly FM | `https://n10-us.rcs.revma.com/q17aka9mtd3vv` | aac | — |
+| 14 | Mix FM | `https://n06.rcs.revma.com/v5pq3htbv4uvv/6_18aiu7hejxpf402/playlist.m3u8` | m3u8 | — |
+| 15 | Lite FM | `https://stream.rcs.revma.com/2483gbtbv4uvv/hls.m3u8` | m3u8 | — |
+| 16 | My FM | `https://stream.rcs.revma.com/hc3unrtbv4uvv/hls.m3u8` | m3u8 | — |
+| 17 | Eight FM | `https://stream.rcs.revma.com/qp0xrd9mtd3vv/hls.m3u8` | m3u8 | — |
+| 18 | 988 FM | `https://22243.live.streamtheworld.com:443/988_FM.mp3` | mp3 | — |
+| 19 | Ai FM | `https://22283.live.streamtheworld.com:443/AI_FMAAC_SC` | aac | — |
+| 20 | Melody FM | `https://n05.rcs.revma.com/2u1n6dtbv4uvv/5_bl5fx9vxqa7002/playlist.m3u8` | m3u8 | — |
+| 21 | Raaga FM | `https://n06.rcs.revma.com/1ut6qwtbv4uvv/6_1grktyf0p5qpr02/playlist.m3u8` | m3u8 | — |
+| 22 | Minnal FM | `https://22283.live.streamtheworld.com:443/MINNAL_FMAAC_SC` | aac | — |
+| 23 | Best FM | `https://n05-us.rcs.revma.com/h34x4kgg9hhvv` | aac | — |
+| 24 | Kool 101 | `https://stream.rcs.revma.com/3930238mtd3vv/hls.m3u8` | m3u8 | — |
+| 25 | Traxx FM | `https://22273.live.streamtheworld.com:443/TRAXX_FMAAC_SC` | aac | — |
+| 26 | Manis FM | `https://n04.rcs.revma.com/nzgauqq1v7zuv?rj-ttl=5&rj-tok=AAABk0iQHXoAHiTOyor8YOoWlA` | mp3 | — |
+| 27 | Molek FM | `https://stream.rcs.revma.com/z56xa78mtd3vv/hls.m3u8` | m3u8 | — |
+| 28 | Klasik FM | `https://22253.live.streamtheworld.com:443/RADIO_KLASIKAAC.aac` | aac | — |
+| 29 | Nasional FM | `https://22253.live.streamtheworld.com:443/NASIONAL_FMAAC_SC` | aac | — |
+| 30 | Kelantan FM | `https://22253.live.streamtheworld.com/KELANTAN_FMAAC.aac` | aac | — |
+| 31 | Terengganu FM | `https://22243.live.streamtheworld.com:443/TERENGGANU_FMAAC_SC` | aac | — |
+| 32 | Pahang FM | `https://22253.live.streamtheworld.com:443/PAHANG_FMAAC.aac` | aac | — |
+| 33 | Kedah FM | `https://22283.live.streamtheworld.com:443/KEDAH_FMAAC_SC` | aac | — |
+| 34 | Perak FM | `https://22253.live.streamtheworld.com:443/PERAK_FMAAC.aac` | aac | — |
+| 35 | KL FM | `https://22273.live.streamtheworld.com:443/KL_FMAAC_SC` | aac | — |
+| 36 | Selangor FM | `https://22273.live.streamtheworld.com:443/SELANGOR_FMAAC_SC` | aac | — |
+| 37 | Negeri FM | `https://22283.live.streamtheworld.com:443/NEGERI_FMAAC_SC` | aac | — |
+| 38 | Melaka FM | `https://22243.live.streamtheworld.com:443/MELAKA_FMAAC_SC` | aac | — |
+| 39 | Sabah FM | `https://22253.live.streamtheworld.com:443/SABAH_FMAAC.aac` | aac | — |
+| 40 | Sabah VFM | `https://22253.live.streamtheworld.com:443/SABAH_VFMAAC.aac` | aac | — |
+| 41 | Sarawak FM | `https://22273.live.streamtheworld.com:443/SARAWAK_FMAAC.aac` | aac | — |
+| 42 | BFM | `https://22253.live.streamtheworld.com/BFMAAC.aac` | aac | — |
+| 43 | Awani FM | `https://d2idp3hzkhjpih.cloudfront.net/out/v1/4b85d9c2bf97413eb0c9fd875599b837/index_3.m3u8` | m3u8 | — |
+| 44 | Wai FM iban | `https://22283.live.streamtheworld.com:443/WAI_FM_IBANAAC.aac` | aac | — |
+| 45 | GoXuan | `https://n07a-eu.rcs.revma.com/xt9nhzsbv4uvv/7_1kpxic2j08fx102/playlist.m3u8?rj-ttl=5&rj-tok=AAABk0ivpMMAofdsXSo_Xm0zMQ` | m3u8 | — |
+| 46 | Sinar FM Rock Kapak | `https://stream.rcs.revma.com/azatk0tbv4uvv/hls.m3u8` | m3u8 | — |
+| 47 | Cats FM | `https://n05.rcs.revma.com/51qe53rv0y3vv.m4a` | m4a | — |
+| 48 | Bapakku FM | `https://servidor30-2.brlogic.com:7048/live` | mp3 | — |
+| 49 | Mutiara FM | `https://22243.live.streamtheworld.com/MUTIARA_FMAAC_SC` | aac | — |
+| 50 | Perlis FM | `https://22243.live.streamtheworld.com/PERLIS_FMAAC_SC` | aac | — |
+| 51 | Kupi Kupi FM | `https://n05.rcs.revma.com/axht8yawe1bwv?rj-ttl=5&rj-tok=AAABl9iJ47QAYuY0lBhb6a0OXw` | mp3 | — |
+| 52 | Jei FM | `https://usa3.fastcast4u.com/proxy/jeifm?mp=/stream/1/` | mp3 | — |
+| 53 | Labuan FM | `https://22243.live.streamtheworld.com/LABUAN_FMAAC_SC` | aac | — |
+| 54 | Rakita FM | `https://22243.live.streamtheworld.com:443/RAKITAAAC_SC` | aac | — |
+| 55 | Osai FM | `https://stream.rcs.revma.com/60s783vbv4uvv/hls.m3u8` | m3u8 | — |
+| 56 | Oli 96.8 | `https://22393.live.streamtheworld.com/OLI968FMAAC.aac` | aac | — |
+| 57 | Tawau FM | `https://22253.live.streamtheworld.com/TAWAU_FMAAC.aac` | aac | — |
+| 58 | Kristal FM | `https://play.thestreamtech.com:7038/index.html` | mp3 | — |
+| 59 | Buletin FM | `https://stream.rcs.revma.com/3930238mtd3vv/hls.m3u8` | m3u8 | — |
+| 60 | Love 972 | `https://28453.live.streamtheworld.com/LOVE972FM_PREM.aac` | aac | — |
+| 61 | India Beat FM | `https://stream.rcs.revma.com/hrcdg9ubv4uvv/hls.m3u8` | m3u8 | — |
+| 62 | Classic Rock FM | `https://stream.rcs.revma.com/fk3507vbv4uvv/hls.m3u8` | m3u8 | — |
+| 63 | 987 FM | `https://28443.live.streamtheworld.com/987FM_PREM.aac` | aac | — |
+| 64 | YES 933 | `https://28313.live.streamtheworld.com/YES933_PREM.aac` | aac | — |
+| 65 | Red FM (Kuching) | `https://22273.live.streamtheworld.com/RED_FMAAC.aac` | aac | — |
+| 66 | 883 FM | `https://22283.live.streamtheworld.com/883JIA.mp3` | mp3 | — |
+| 67 | Gold FM | `https://stream.rcs.revma.com/fxq2n9tbv4uvv/hls.m3u8` | m3u8 | — |
+| 68 | UFM 100.3 | `https://22283.live.streamtheworld.com/UFM_1003AAC.aac` | aac | — |
+| 69 | Kenyalang FM | `https://stream.rcs.revma.com/qyg9zmvbv4uvv/hls.m3u8` | m3u8 | — |
+| 70 | Bayu FM | `https://stream-eu-a.rcs.revma.com/ywpe7mqb54uvv/6_glpo8niyqr7e02/playlist.m3u8` | m3u8 | — |
+| 71 | RADIOROSAK | `https://radiorosak.radioca.st/stream` | mp3 | — |
+| 72 | Jazz FM | `https://stream.rcs.revma.com/c718dfvbv4uvv/hls.m3u8` | m3u8 | — |
+| 73 | Jazz Lounge FM | `https://eu8.fastcast4u.com/proxy/lch?mp=/1` | mp3 | — |
+| 74 | Opus FM | `https://stream.rcs.revma.com/aqvp4yvbv4uvv/hls.m3u8` | m3u8 | — |
+| 75 | MyKampus FM | `https://usa10.fastcast4u.com/voicespl` | mp3 | — |
+| 76 | Sandakan FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/SANDAKAN_FMAAC_SC` | aac | — |
+| 77 | Keningau FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/KENINGAU_FM.mp3` | mp3 | — |
+| 78 | Miri FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/MIRI_FM.mp3` | mp3 | — |
+| 79 | Sibu FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/SIBU_FM.mp3` | mp3 | — |
+| 80 | Bintulu FM | `https://playerservices.streamtheworld.com/api/livestream-redirect/BINTULU_FM.mp3` | mp3 | — |
+| 81 | Wai FM Bidayuh | `https://playerservices.streamtheworld.com/api/livestream-redirect/WAI_FM_BK.mp3` | mp3 | — |
+| 82 | Radio KPKT | `http://listen.kpkt.gov.my:8000/stream` | mp3 | ✅ `kpkt` |
+| 83 | Nasyid FM | `http://stereo.nasyidfm.com:8000/stream.nsv` | aac | ✅ `nasyid` |
+| 84 | Amboi FM | `https://amboifm.iradio.work:8000/stream` | aac | — |
+| 85 | Radio MPSepang | `https://listen.radioking.com/radio/668203/stream/732199` | mp3 | — |
+| 86 | LIMBANGfm | `https://playerservices.streamtheworld.com/api/livestream-redirect/LIMBANGAAC.m3u8` | m3u8 | — |
+| 87 | SRI AMANfm | `https://playerservices.streamtheworld.com/api/livestream-redirect/SRIAMAN_FMAAC.m3u8` | m3u8 | — |
+| 88 | Radio Muzik | `https://playerservices.streamtheworld.com/api/livestream-redirect/MUZIKFMAAC.m3u8` | m3u8 | — |
+| 89 | Radio Bisnes | `https://playerservices.streamtheworld.com/api/livestream-redirect/RADIOBISNESAAC.m3u8` | m3u8 | — |
+| 90 | Radio Gema Borneo | `https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_BORNEOAAC.m3u8` | m3u8 | — |
+| 91 | 3G FM | `http://167.114.131.90:5232/;stream.aac` | aac | ✅ `3g` |
+| 92 | Gemersik FM | `https://gemersikfm.iradio.work:8000/stream` | mp3 | — |
+| 93 | MACCFM.my | `https://listen.radioking.com/radio/560261/stream/619850` | mp3 | — |
+| 94 | KCFM Radio | `http://www.kcfm.org:8000/stream` | mp3 | ✅ `kcfm` |
+| 95 | Alam Seni FM | `http://s1.cmesolution.my:6178/stream.mp3` | aac | ✅ `alamseni` |
+| 96 | Rentak Pelangi Muzik FM | `http://stream.tujuh.my/proxy/rpmfm/stream` | aac | ✅ `rentakpelangi` |
+| 97 | Radio Iras FM | `http://167.114.131.90:5300/stream` | aac | ✅ `iras` |
+| 98 | SkyChatzFM | `http://java.skychatz.org:8080/;stream/1` | mp3 | ✅ `skychatz` |
+| 99 | Perindu FM | `http://167.114.131.90:5744/stream` | aac | ✅ `perindu` |
+| 100 | Rentap Station | `http://cloud.tujuh.my:8000/stream` | aac | ✅ `rentap` |
 
 ## 3) Peta Metadata / Now Playing
 | # | Stesen | Sumber terus (browser, tiada proksi) | Sumber alternatif / perlu proksi |
@@ -525,3 +526,4 @@ Laman-laman ini pernah disemak/digunakan sebagai rujukan semasa projek (campur h
 
 - 2026-12-28 (pukal 10 stesen rosak): Diagnostik — 10 stesen HTTP masih hidup (HTTP 200 audio) tetapi disekat mixed content pada PWA HTTPS; diselesaikan dengan `cloudflare-relay.js` (Cloudflare Worker whitelist) + `streamUrl()` + input "URL Relay HTTPS" dalam Maintenance Mode (kedua-dua V2). Langkawi FM betul-betul 404/dihentikan RTM → dikeluarkan daripada senarai (101 → 100 stesen) & direkod dalam Seksyen 5.1. V1: entri Langkawi FM dibuang.
 - 2026-12-29: Worker `radio-my-relay` **dideploy & aktif** di `https://radio-my-relay.zahiruddin.workers.dev`; URL ini ditetapkan kekal dalam `HTTPS_RELAY_BASE` (kedua-dua V2) supaya semua peranti terus main tanpa setup manual. Nota teknikal: Cloudflare Workers menolak fetch ke IP mentah (`167.114.131.90` → 403/502), jadi 3 kunci (`3g`, `iras`, `perindu`) dalam worker guna hostname `ip90.ip-167-114-131.net` (URL asal dalam `index.html` tidak berubah). Semua 10 kunci disahkan HTTP 200 audio + CORS `*`, kunci lain 404.
+- 2026-12-29 (dokumentasi): Seksyen 2 kini ada lajur **`Relay HTTPS`** menandakan tepat 10 stesen yang melalui relay (`✅ <kunci>`), 90 lagi `—`; peraturan tetap ditambah dalam Seksyen 1 supaya lajur ini, jadual/`STREAMS`, dan `RELAY_KEY` **sentiasa diselaraskan** pada setiap tambahan/pembaikan/pembuangan stesen.
